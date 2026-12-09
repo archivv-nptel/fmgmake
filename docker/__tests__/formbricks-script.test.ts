@@ -28,7 +28,9 @@ const dockerComposeOverrideKeys = [
   "POSTGRES_PASSWORD",
   "POSTGRES_PASSWORD_URL_ENCODED",
   "HUB_DATABASE_URL",
-  "HUB_IMAGE_REF",
+  "COMPOSE_PROFILES",
+  "HUB_IMAGE",
+  "TAXONOMY_IMAGE",
   "TAXONOMY_SERVICE_URL",
   "TAXONOMY_SERVICE_TOKEN",
   "HUB_INTERNAL_API_TOKEN",
@@ -160,7 +162,10 @@ const writeDockerComposeFixture = (envContents: string): { composePath: string; 
 
 const renderDockerCompose = (
   envContents: string,
-  processEnvironment: NodeJS.ProcessEnv = {}
+  {
+    profile,
+    processEnvironment = {},
+  }: { profile?: "hub" | "taxonomy"; processEnvironment?: NodeJS.ProcessEnv } = {}
 ): RenderedDockerComposeConfig => {
   const { composePath, envPath } = writeDockerComposeFixture(envContents);
 
@@ -171,6 +176,7 @@ const renderDockerCompose = (
         envPath,
         "--profile",
         "authzed-ops",
+        ...(profile ? ["--profile", profile] : []),
         "-f",
         composePath,
         "--project-directory",
@@ -183,6 +189,12 @@ const renderDockerCompose = (
     )
   ) as RenderedDockerComposeConfig;
 };
+
+const renderDockerComposeWithHub = (envContents: string, processEnvironment: NodeJS.ProcessEnv = {}) =>
+  renderDockerCompose(envContents, {
+    profile: "hub",
+    processEnvironment: { HUB_IMAGE: "example.invalid/hub:test", ...processEnvironment },
+  });
 
 const getRenderedServiceEnvironment = (
   config: RenderedDockerComposeConfig,
@@ -378,15 +390,18 @@ describe("docker/docker-compose.yml Cube configuration", () => {
     expect(cubeBlock).toContain("      CUBEJS_EXTERNAL_DEFAULT: ${CUBEJS_EXTERNAL_DEFAULT:-false}");
   });
 
-  test("every deployment runs the image docker/cube-image publishes, with no shell command", () => {
+  test("production builds the FmgMake Cube image and uses its default command", () => {
     const readRepoFile = (path: string) =>
       readFileSync(fileURLToPath(new URL(`../../${path}`, import.meta.url)), "utf8");
     const { dependencies } = JSON.parse(readRepoFile("docker/cube-image/package.json")) as {
       dependencies: Record<string, string>;
     };
     const cubeVersion = dependencies["@cubejs-backend/server"];
-    const tag = `${cubeVersion}-${readRepoFile("docker/cube-image/REVISION").trim()}`;
-    type TCubeService = { command?: unknown; image?: string };
+    type TCubeService = {
+      build?: { context?: string; dockerfile?: string };
+      command?: unknown;
+      image?: string;
+    };
     const compose = load(readFileSync(dockerComposeTemplatePath, "utf8")) as {
       services?: Record<string, TCubeService>;
     };
@@ -397,8 +412,12 @@ describe("docker/docker-compose.yml Cube configuration", () => {
       cube?: { image?: { repository?: string; tag?: string } };
     };
 
-    expect(compose.services?.cube?.image).toBe(`ghcr.io/formbricks/cube:${tag}`);
-    expect(chartValues.cube?.image).toMatchObject({ repository: "ghcr.io/formbricks/cube", tag });
+    expect(compose.services?.cube?.image).toBe("ghcr.io/archivv-nptel/fmgmake-cube:latest");
+    expect(compose.services?.cube?.build).toEqual({ context: "./cube-image", dockerfile: "Dockerfile" });
+    expect(chartValues.cube?.image).toMatchObject({
+      repository: "ghcr.io/archivv-nptel/fmgmake-cube",
+      tag: "latest",
+    });
     // Dev mode needs the embedded Cube Store only upstream ships, so dev runs upstream at the same version.
     expect(devCompose.services?.cube?.image).toBe(`cubejs/cube:v${cubeVersion}`);
     // The image has no shell and its entrypoint is node, so a `sh -c` command fails with "Cannot find
@@ -408,8 +427,16 @@ describe("docker/docker-compose.yml Cube configuration", () => {
 });
 
 describe("docker/docker-compose.yml Hub worker configuration", () => {
-  dockerComposeTest("runs the worker with the same image, database, and migration gate as Hub", () => {
+  dockerComposeTest("omits Hub and taxonomy from the default stack", () => {
     const config = renderDockerCompose("POSTGRES_PASSWORD=test-password\n");
+
+    for (const serviceName of ["hub", "hub-migrate", "hub-worker", "taxonomy"]) {
+      expect(config.services).not.toHaveProperty(serviceName);
+    }
+  });
+
+  dockerComposeTest("runs the worker with the same image, database, and migration gate as Hub", () => {
+    const config = renderDockerComposeWithHub("POSTGRES_PASSWORD=test-password\n");
     const hub = config.services.hub;
     const hubMigrate = config.services["hub-migrate"];
     const hubWorker = config.services["hub-worker"];
@@ -432,20 +459,25 @@ describe("docker/docker-compose.yml Hub worker configuration", () => {
     expect(getRenderedServiceEnvironment(config, "hub-worker")).not.toHaveProperty("API_KEY");
   });
 
-  dockerComposeTest("applies Hub image and database overrides to the API, migration, and worker", () => {
+  dockerComposeTest("enables Hub with taxonomy and applies image and database overrides", () => {
     const hubDatabaseUrl = "postgresql://hub:secret@database.example.com:5432/hub?sslmode=require";
+    const hubImage = "example.invalid/hub:0.8.5";
+    const taxonomyImage = "example.invalid/taxonomy:test";
     const config = renderDockerCompose(
       `POSTGRES_PASSWORD=test-password
 HUB_DATABASE_URL=${hubDatabaseUrl}
-HUB_IMAGE_REF=:0.8.5
+HUB_IMAGE=${hubImage}
+TAXONOMY_IMAGE=${taxonomyImage}
 TAXONOMY_SERVICE_URL=http://taxonomy:8000
 TAXONOMY_SERVICE_TOKEN=test-taxonomy-token
 HUB_INTERNAL_API_TOKEN=test-hub-internal-token
-`
+`,
+      { profile: "taxonomy" }
     );
 
+    expect(config.services.taxonomy.image).toBe(taxonomyImage);
     for (const serviceName of ["hub", "hub-migrate", "hub-worker"]) {
-      expect(config.services[serviceName].image).toBe("ghcr.io/formbricks/hub:0.8.5");
+      expect(config.services[serviceName].image).toBe(hubImage);
       expect(getRenderedServiceEnvironment(config, serviceName).DATABASE_URL).toBe(hubDatabaseUrl);
     }
 
@@ -464,7 +496,7 @@ describe("Docker self-hosting credentials", () => {
 
   dockerComposeTest("renders a URL-safe PostgreSQL password into every bundled database client", () => {
     const password = "url-safe-password";
-    const config = renderDockerCompose(`POSTGRES_PASSWORD=${password}\n`);
+    const config = renderDockerComposeWithHub(`POSTGRES_PASSWORD=${password}\n`);
     const formbricksDatabaseUrl = `postgresql://postgres:${password}@postgres:5432/formbricks?schema=public`;
     const hubDatabaseUrl = `postgresql://postgres:${password}@postgres:5432/formbricks?sslmode=disable`;
     const postgresAdminUrl = `postgresql://postgres:${password}@postgres:5432/postgres?sslmode=disable`;
@@ -490,7 +522,7 @@ describe("Docker self-hosting credentials", () => {
   dockerComposeTest("renders encoded connection URLs while retaining the raw PostgreSQL password", () => {
     const rawPassword = "legacy:p@ss/word?#";
     const encodedPassword = "legacy%3Ap%40ss%2Fword%3F%23";
-    const config = renderDockerCompose(
+    const config = renderDockerComposeWithHub(
       `POSTGRES_PASSWORD=${rawPassword}\nPOSTGRES_PASSWORD_URL_ENCODED=${encodedPassword}\n`
     );
     const formbricksDatabaseUrl = `postgresql://postgres:${encodedPassword}@postgres:5432/formbricks?schema=public`;
@@ -755,7 +787,7 @@ export HUB_API_KEY=replace-me
     const renderedEnvironment = getRenderedDockerComposeEnvironment(composePath, envPath, {
       PASSWORD_SENTINEL: "rewritten",
     });
-    const renderedConfig = renderDockerCompose(firstEnvContents, {
+    const renderedConfig = renderDockerComposeWithHub(firstEnvContents, {
       PASSWORD_SENTINEL: "rewritten",
     });
     const renderedPostgresPassword = getRenderedServiceEnvironment(

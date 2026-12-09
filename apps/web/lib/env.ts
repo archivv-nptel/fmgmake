@@ -740,7 +740,6 @@ const parsedEnv = createEnv({
     FORMBRICKS_APP_URL: z.preprocess(emptyStringToUndefined, z.url().optional()),
     IS_FORMBRICKS_CLOUD: z.enum(["1", "0"]).optional(),
     POSTHOG_KEY: z.string().optional(),
-    NEXT_PUBLIC_POSTHOG_API_KEY: ZOptionalNonEmptyString,
     FMGMAKE_TELEMETRY_ENABLED: z.preprocess(emptyStringToUndefined, z.enum(["0", "1"]).optional()),
     SAML_AUDIENCE: z.preprocess(emptyStringToUndefined, z.url().optional()),
     LOG_LEVEL: z.enum(["debug", "info", "warn", "error", "fatal"]).optional(),
@@ -880,7 +879,9 @@ const parsedEnv = createEnv({
     // ENG-3282: most surveys one workspace may hold (archived included). Unset means 10,000.
     SURVEY_WORKSPACE_LIMIT: z.coerce.number().int().positive().optional(),
   },
-  client: {},
+  client: {
+    NEXT_PUBLIC_POSTHOG_API_KEY: ZOptionalNonEmptyString,
+  },
 
   /*
    * Due to how Next.js bundles environment variables on Edge and Client,
