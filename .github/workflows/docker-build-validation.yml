@@ -534,7 +534,7 @@ jobs:
         run: |
           set -euo pipefail
 
-          docker tag "formbricks-test:$GITHUB_SHA" ghcr.io/formbricks/formbricks:latest
+          docker tag "formbricks-test:$GITHUB_SHA" ghcr.io/archivv-nptel/fmgmake:latest
           trap 'rm -f docker/.env' EXIT
           printf '%s\n' \
             'WEBAPP_URL=http://localhost:3000' \
@@ -550,7 +550,7 @@ jobs:
             > docker/.env
 
           set +e
-          output="$(docker compose -f docker/docker-compose.yml run --rm --no-deps formbricks-migrate 2>&1)"
+          output="$(docker compose -f docker/docker-compose.yml run --rm --no-deps --pull never formbricks-migrate 2>&1)"
           status=$?
           set -e
 

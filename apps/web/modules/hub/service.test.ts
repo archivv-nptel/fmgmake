@@ -83,7 +83,7 @@ const resolved = (data: unknown) =>
 /** What `hub-client.ts`'s error interceptor produces for a non-2xx response. */
 const apiError = (status: number, body?: unknown) => new HubApiError(status, body, new Headers());
 
-const NO_CONFIG_MESSAGE = "HUB_API_KEY is not set; Hub integration is disabled.";
+const NO_CONFIG_MESSAGE = "Hub integration requires HUB_API_URL and HUB_API_KEY.";
 
 const sampleInput: FeedbackRecordCreateParams = {
   field_id: "el-1",
@@ -651,7 +651,7 @@ describe("hub service", () => {
       expect(result.results).toHaveLength(2);
       result.results.forEach((r) => {
         expect(r.data).toBeNull();
-        expect(r.error?.message).toContain("HUB_API_KEY is not set");
+        expect(r.error?.message).toBe(NO_CONFIG_MESSAGE);
       });
     });
 

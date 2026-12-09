@@ -3,6 +3,7 @@ import { logger } from "@formbricks/logger";
 import { TFeedbackSourceWithMappings } from "@formbricks/types/feedback-source";
 import { TResponse } from "@formbricks/types/responses";
 import { TSurvey } from "@formbricks/types/surveys/types";
+import { NO_CONFIG_ERROR } from "@/modules/hub/utils";
 
 vi.mock("server-only", () => ({}));
 
@@ -99,12 +100,6 @@ const oneFeedbackRecord = [
   },
 ];
 
-const noConfigError = {
-  status: 0,
-  message: "HUB_API_KEY is not set; Hub integration is disabled.",
-  detail: "HUB_API_KEY is not set; Hub integration is disabled.",
-};
-
 /**
  * Runs the pipeline to completion with fake timers, so the retry backoff costs no wall-clock time.
  * `runAllTimersAsync` keeps flushing until no timer is left, which covers every backoff step.
@@ -155,13 +150,13 @@ describe("handleFeedbackSourcePipeline", () => {
     expect(updateFeedbackSource).not.toHaveBeenCalled();
   });
 
-  test("does not update feedbackSource when Hub returns no-config (HUB_API_KEY not set)", async () => {
+  test("does not update feedbackSource when Hub is unconfigured", async () => {
     vi.mocked(getFeedbackSourcesBySurveyId).mockResolvedValue([createFeedbackSource()]);
     vi.mocked(transformResponseToFeedbackRecords, { partial: true, deep: true }).mockReturnValue(
       oneFeedbackRecord
     );
     mockCreateFeedbackRecordsBatch.mockResolvedValue({
-      results: oneFeedbackRecord.map(() => ({ data: null, error: noConfigError })),
+      results: oneFeedbackRecord.map(() => ({ data: null, error: NO_CONFIG_ERROR })),
     });
 
     await runPipeline();
@@ -487,7 +482,7 @@ describe("handleFeedbackSourcePipeline", () => {
         "a tenant purge in progress",
         { status: 409, message: "409", detail: "", code: "tenant_write_conflict" },
       ],
-      ["Hub not being configured", noConfigError],
+      ["Hub not being configured", NO_CONFIG_ERROR],
     ])("does not retry %s: re-sending cannot change the answer", async (_label, error) => {
       vi.mocked(getFeedbackSourcesBySurveyId).mockResolvedValue([createFeedbackSource()]);
       vi.mocked(transformResponseToFeedbackRecords, { partial: true, deep: true }).mockReturnValue(
