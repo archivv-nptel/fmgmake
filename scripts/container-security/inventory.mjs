@@ -33,11 +33,17 @@ export function collectImages(node, found = new Set()) {
   return found;
 }
 
-// Both files ship image defaults; parsing all services includes Compose profiles without starting anything.
+const isOptInBlankImage = (service) =>
+  Array.isArray(service.profiles) &&
+  service.profiles.length > 0 &&
+  typeof service.image === "string" &&
+  /^\$\{[A-Za-z_][A-Za-z0-9_]*:-\}$/.test(service.image.trim());
+
+// Include committed defaults from Compose profiles. A blank opt-in image is supplied by the operator.
 function addComposeImages(add) {
   for (const file of ["docker/docker-compose.yml", "docker-compose.dev.yml"]) {
     for (const [name, service] of Object.entries(readYaml(file).services)) {
-      if (service.image) add(composeDefault(service.image), `${file}#${name}`);
+      if (service.image && !isOptInBlankImage(service)) add(composeDefault(service.image), `${file}#${name}`);
     }
   }
 }

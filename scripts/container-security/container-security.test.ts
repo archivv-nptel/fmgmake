@@ -32,6 +32,7 @@ describe("image inventory", () => {
     );
     expect(composeDefault("${IMAGE:-postgres:17-alpine}")).toBe("postgres:17-alpine");
     expect(() => composeDefault("${IMAGE}")).toThrow("explicit committed default");
+    expect(() => composeDefault("${IMAGE:-}")).toThrow("explicit committed default");
   });
 
   test("includes init containers, operator-created SpiceDB and embedded Envoy configuration", () => {
@@ -54,7 +55,7 @@ describe("image inventory", () => {
     ]);
   });
 
-  test("renders both default and optional profiles and includes all Compose services", () => {
+  test("renders Helm profiles and inventories Compose services with committed images", () => {
     const profiles: string[][] = [];
     const entries = inventory((_command: string, args: string[]) => {
       profiles.push(args);
@@ -63,10 +64,13 @@ describe("image inventory", () => {
     expect(profiles).toHaveLength(2);
     expect(profiles[1]).toContain("scripts/container-security/profiles.yaml");
     expect(entries.some((e: { image: string }) => e.image === "test/optional@" + digest)).toBe(true);
+    const sources = entries.flatMap((entry: { sources: string[] }) => entry.sources);
     for (const file of ["docker/docker-compose.yml", "docker-compose.dev.yml"]) {
-      expect(
-        entries.some((e: { sources: string[] }) => e.sources.some((source) => source.startsWith(`${file}#`)))
-      ).toBe(true);
+      expect(sources).toContain(`${file}#cube`);
+      expect(sources).toContain(`${file}#vllm`);
+      for (const sidecar of ["hub", "hub-migrate", "hub-worker", "taxonomy"]) {
+        expect(sources).not.toContain(`${file}#${sidecar}`);
+      }
     }
   });
 });
