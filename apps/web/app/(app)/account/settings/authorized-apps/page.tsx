@@ -34,7 +34,7 @@ const Page = async () => {
         cta={
           <Button asChild variant="secondary" size="sm">
             <a
-              href="https://formbricks.com/docs/platform/mcp/overview"
+              href="https://github.com/archivv-nptel/fmgmake/blob/main/docs/platform/mcp/overview.mdx"
               target="_blank"
               rel="noopener noreferrer">
               {t("auth.oauth.mcp_docs_link")}

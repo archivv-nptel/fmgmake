@@ -503,7 +503,7 @@ const nextConfig = {
     ];
   },
   async rewrites() {
-    const posthogRewrites = process.env.POSTHOG_KEY
+    const posthogRewrites = process.env.NEXT_PUBLIC_POSTHOG_API_KEY?.trim()
       ? [
           {
             source: "/ingest/static/:path*",

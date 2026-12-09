@@ -53,7 +53,7 @@ export const CodeActionForm = ({ form, isReadOnly }: CodeActionFormProps) => {
           </span>{" "}
           {t("workspace.actions.in_your_code_read_more_in_our")}{" "}
           <a
-            href="https://formbricks.com/docs/surveys/website-app-surveys/actions"
+            href="https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/website-app-surveys/actions.mdx"
             target="_blank"
             rel="noreferrer"
             className="underline">

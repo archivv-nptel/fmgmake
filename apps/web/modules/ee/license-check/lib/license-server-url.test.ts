@@ -4,9 +4,12 @@ import { resolveLicenseServerUrl } from "./license-server-url";
 const PRODUCTION = "https://ee.formbricks.com";
 const STAGING = "https://staging.ee.formbricks.com";
 
-// ENTERPRISE_LICENSE_SERVER_URL must never redirect the licence check of a production build: a
-// self-run licence server would otherwise unlock every Enterprise feature (ENG-6602).
-describe("ENTERPRISE_LICENSE_SERVER_URL override is honoured only in development with a loopback host", () => {
+describe("ENTERPRISE_LICENSE_SERVER_URL", () => {
+  test("can select the official staging origin in production", () => {
+    expect(
+      resolveLicenseServerUrl({ nodeEnv: "production", environment: "production", overrideUrl: STAGING })
+    ).toBe(STAGING);
+  });
   test.each([
     ["http://localhost:8080", "http://localhost:8080"],
     ["http://localhost:8080/", "http://localhost:8080"],
@@ -32,6 +35,7 @@ describe("ENTERPRISE_LICENSE_SERVER_URL override is honoured only in development
     "http://10.0.0.5:8080",
     "http://localhost.example.com",
     "http://localhost@example.com",
+    "http://user:password@localhost:8080",
     "http://127.0.0.1.example.com",
     "ftp://localhost:8080",
     "not a url",

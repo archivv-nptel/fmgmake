@@ -112,6 +112,7 @@ RUN --mount=type=secret,id=database_url \
 # Public inputs participate in Docker cache keys; credentials remain secret mounts.
 ARG FORMBRICKS_DEPLOYMENT_ID=""
 ARG FORMBRICKS_BUILD_VARIANT="local"
+ARG NEXT_PUBLIC_POSTHOG_API_KEY=""
 
 # Build the project using our secret reader script
 # This mounts the secrets only during this build step without storing them in layers
@@ -123,7 +124,6 @@ RUN --mount=type=secret,id=database_url \
     --mount=type=secret,id=cubejs_api_url \
     --mount=type=secret,id=cubejs_api_secret \
     --mount=type=secret,id=sentry_auth_token \
-    --mount=type=secret,id=posthog_key \
     /tmp/read-secrets.sh node apps/web/scripts/docker/build-next-runtime.mjs
 
 #

@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { describe, expect, test } from "vitest";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { TSurveyElementTypeEnum } from "@formbricks/types/surveys/elements";
 import {
   Body,
@@ -320,8 +320,11 @@ describe("legal footer", () => {
   });
 });
 
+beforeEach(() => vi.stubEnv("WEBAPP_URL", "https://surveys.example.com"));
+afterEach(() => vi.unstubAllEnvs());
+
 describe("custom branding", () => {
-  test("response-finished notification falls back to the Formbricks logo when no organization logo is set", async () => {
+  test("response-finished notification falls back to the FmgMake logo when no organization logo is set", async () => {
     const html = await renderResponseFinishedEmail({
       ...exampleData.responseFinishedEmail,
       elements: responseFinishedElements,
@@ -329,6 +332,7 @@ describe("custom branding", () => {
     });
 
     expect(html).toContain('data-testid="default-logo-image"');
+    expect(html).toContain("https://surveys.example.com/favicon/android-chrome-192x192.png");
     expect(html).not.toContain('data-testid="logo-image"');
   });
 
@@ -349,7 +353,7 @@ describe("custom branding", () => {
 
 describe("logo centering (ENG-2438)", () => {
   // Outlook's Word rendering engine implements neither `margin: auto` nor `rem` units, so the
-  // logo's own `mx-auto` / `w-60` classes buy it nothing there: it lands left-aligned at its
+  // logo's own `mx-auto` / `w-12` classes buy it nothing there: it lands left-aligned at its
   // natural size. Centering has to come from the wrapping cell's `align` attribute, and the
   // width from the image's `width` attribute, both of which Word does honor. These assert the
   // rendered markup rather than the classes, because the classes were already "correct".
@@ -372,10 +376,10 @@ describe("logo centering (ENG-2438)", () => {
     const cell = logoCell(html, "default-logo-image");
 
     expect(cell).toContain('align="center"');
-    expect(cell).toContain('width="240"');
-    // The attribute mirrors `w-60`; if the class moves and the constant does not, Outlook
+    expect(cell).toContain('width="48"');
+    // The attribute mirrors `w-12`; if the class moves and the constant does not, Outlook
     // silently goes back to rendering the logo at its natural size.
-    expect(cell).toContain("width:15rem");
+    expect(cell).toContain("width:3rem");
     // The modern-client centering path must survive alongside it.
     expect(cell).toContain("margin-left:auto");
   });

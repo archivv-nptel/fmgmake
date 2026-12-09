@@ -45,7 +45,7 @@ export const CssSelector = ({ form, disabled }: Readonly<CssSelectorProps>) => {
                 <p id="CssSelectorHelp" className="text-xs text-slate-500">
                   {t("workspace.actions.css_selector_help")}{" "}
                   <a
-                    href="https://formbricks.com/docs/surveys/website-app-surveys/actions#css-selector"
+                    href="https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/website-app-surveys/actions.mdx#css-selector"
                     target="_blank"
                     rel="noreferrer"
                     className="underline">

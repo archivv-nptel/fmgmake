@@ -82,7 +82,7 @@ export const AISettingsToggle = ({
     },
     {
       text: t("common.learn_more"),
-      href: "https://formbricks.com/docs/platform/features/ai-features",
+      href: "https://github.com/archivv-nptel/fmgmake/blob/main/docs/platform/features/ai-features.mdx",
     },
   ];
 

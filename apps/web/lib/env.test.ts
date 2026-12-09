@@ -43,6 +43,23 @@ describe("env", () => {
     process.env = ORIGINAL_ENV;
   });
 
+  test("starts without optional Hub, widget, and telemetry configuration", async () => {
+    setTestEnv({
+      HUB_API_URL: "",
+      HUB_API_KEY: "",
+      FORMBRICKS_APP_URL: "",
+      FMGMAKE_TELEMETRY_ENABLED: "",
+      NEXT_PUBLIC_POSTHOG_API_KEY: "",
+    });
+
+    const { env } = await import("./env");
+    expect(env.HUB_API_URL).toBeUndefined();
+    expect(env.HUB_API_KEY).toBeUndefined();
+    expect(env.FORMBRICKS_APP_URL).toBeUndefined();
+    expect(env.FMGMAKE_TELEMETRY_ENABLED).toBeUndefined();
+    expect(env.NEXT_PUBLIC_POSTHOG_API_KEY).toBeUndefined();
+  });
+
   test.each([undefined, "", "   "])("defaults the AI timeout multiplier for %j", async (value) => {
     setTestEnv({ AI_TIMEOUT_MULTIPLIER: value });
     const { env } = await import("./env");

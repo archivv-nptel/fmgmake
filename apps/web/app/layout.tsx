@@ -11,8 +11,8 @@ import "../modules/ui/globals.css";
 
 export const metadata: Metadata = {
   title: {
-    template: "%s | Formbricks",
-    default: "Formbricks",
+    template: "%s | FmgMake",
+    default: "FmgMake",
   },
   description: "Open-Source Survey Suite",
 };

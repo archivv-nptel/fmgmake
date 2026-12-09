@@ -75,14 +75,8 @@ if [ -z "${CUBEJS_API_SECRET:-}" ]; then
 fi
 export CUBEJS_API_SECRET
 
-if [ -f "/run/secrets/posthog_key" ]; then
-  IFS= read -r POSTHOG_KEY < /run/secrets/posthog_key || true
-fi
-if [ -n "${POSTHOG_KEY:-}" ]; then
-  export POSTHOG_KEY
-  echo "✅ POSTHOG_KEY secret found. PostHog proxy rewrites will be generated."
-else
-  echo "ℹ️  POSTHOG_KEY secret not found. PostHog proxy rewrites will not be generated."
+if [ -n "${NEXT_PUBLIC_POSTHOG_API_KEY:-}" ]; then
+  echo "✅ NEXT_PUBLIC_POSTHOG_API_KEY set. PostHog proxy rewrites will be generated."
 fi
 
 if [ -f "/run/secrets/sentry_auth_token" ]; then
@@ -107,7 +101,6 @@ echo "  HUB_API_KEY: $([ -n "${HUB_API_KEY:-}" ] && printf '[SET]' || printf '[N
 echo "  CUBEJS_API_URL: $([ -n "${CUBEJS_API_URL:-}" ] && printf '[SET]' || printf '[NOT SET]')"
 echo "  CUBEJS_API_SECRET: $([ -n "${CUBEJS_API_SECRET:-}" ] && printf '[SET]' || printf '[NOT SET]')"
 echo "  SENTRY_AUTH_TOKEN: $([ -n "${SENTRY_AUTH_TOKEN:-}" ] && printf '[SET]' || printf '[NOT SET]')"
-echo "  POSTHOG_KEY: $([ -n "${POSTHOG_KEY:-}" ] && printf '[SET]' || printf '[NOT SET]')"
 echo "  TARGETARCH: $([ -n "${TARGETARCH:-}" ] && printf '%s' "${TARGETARCH}" || printf '[NOT SET]')"
 
 exec "$@" 

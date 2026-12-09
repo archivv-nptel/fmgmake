@@ -38,33 +38,16 @@ After `pnpm dev:setup`, edit the ignored `.env` with your own local settings and
 Generate each secret independently with `openssl rand -hex 32`; never commit `.env`.
 Supply `POSTGRES_PASSWORD`, `AUTHZED_DATABASE_PASSWORD` (URL-safe), `AUTHZED_TOKEN`,
 `BETTER_AUTH_SECRET` (or legacy `NEXTAUTH_SECRET`), `ENCRYPTION_KEY`, `CRON_SECRET`,
-`CUBEJS_API_SECRET`, and a separately provisioned `HUB_API_URL` / `HUB_API_KEY`.
+and `CUBEJS_API_SECRET`.
 For a password containing URL-special characters also set `POSTGRES_PASSWORD_URL_ENCODED`.
+Both `docker-compose.local.yml` and `docker/docker-compose.yml` build the web app and Cube from this checkout.
+The [Docker guide](docs/self-hosting/setup/docker.mdx) covers the production Compose file. Use
+`docker compose -f docker-compose.local.yml up --build -d` for the loopback-only local stack.
 
-**External prerequisite:** this snapshot has no Hub or taxonomy service source. The web app
-unconditionally validates Hub URL/key and Cube URL/secret. There is no supported Hub disable flag.
-`docker-compose.local.yml` therefore requires an external Hub rather than pulling a prebuilt
-upstream Formbricks image. Configure `CUBEJS_DB_HOST/PORT/NAME/USER/PASS` to match the database
-of your separately provisioned Hub for analytics. The `.env.example` dev Hub URL/key are examples,
-not a provisioned Hub. A URL resolving in configuration does not verify a working Hub service.
-
-```sh
-docker compose -f docker-compose.local.yml config --quiet
-docker compose -f docker-compose.local.yml up --build -d
-docker compose -f docker-compose.local.yml ps
-docker compose -f docker-compose.local.yml logs formbricks
-```
-
-App and Cube images build from the local Dockerfiles. PostgreSQL18/pgvector, digest-pinned Valkey,
-and SpiceDB1.57.1 provide persistence, cache, and authorization. The stack includes database
-migrations and SpiceDB schema initialization. The app binds to `127.0.0.1:3000` by default; use
-`LOCAL_BIND_ADDRESS` / `LOCAL_PORT` to change this. Database/cache ports are private.
-Use `DOCKER_BUILD_NODE_OPTIONS=--max-old-space-size=4096` on smaller builders, although upstream's
-web package scripts set their own 8192 MB heap limit; allow sufficient total memory for full builds.
-
-For host development, upstream `pnpm go` / `pnpm db:up` use the original development Compose file,
-which includes the upstream prebuilt Hub service. Use that workflow only if you permit that image.
-For the no-upstream-image path use the new local Compose stack and supply Hub separately.
+Hub and taxonomy are optional upstream services. Hub-backed analytics require a provisioned Hub and Cube
+must use the database that contains its analytics tables. The production and development Compose files
+offer opt-in profiles with explicit `HUB_IMAGE` and `TAXONOMY_IMAGE` references. The local Compose file
+accepts a separately provisioned Hub through `HUB_API_URL` and `HUB_API_KEY`.
 
 ## Checks and CI
 
@@ -126,7 +109,6 @@ Required for basic server operation:
 - `CRON_SECRET`: generate with `openssl rand -hex 32`; documented mandatory for cron endpoints (schema allows omission but cron operations require it).
 - `REDIS_URL`: Redis/Valkey URL, required outside tests; optional `REDIS_TLS_CA` when TLS trust requires it.
 - SpiceDB is mandatory in v6: `AUTHZED_ENABLED=true`, `AUTHZED_ENDPOINT=host:50051`, `AUTHZED_TOKEN`, `AUTHZED_SYSTEM_KEY=formbricks`, `AUTHZED_INSECURE=true` only on trusted local plaintext network, `AUTHZED_CONSISTENCY=fully_consistent`. `AUTHZED_DATABASE_PASSWORD` is needed by Compose to provision the persistent SpiceDB datastore.
-- `HUB_API_URL`, nonempty `HUB_API_KEY`; `HUB_DATABASE_URL` configures Hub DB. Hub API/worker/migrations are separate runtime services.
 - `CUBEJS_API_URL`, nonempty `CUBEJS_API_SECRET`; optional `CUBEJS_JWT_ISSUER=formbricks-web` and `CUBEJS_JWT_AUDIENCE=formbricks-cube`. Cube DB connection uses `CUBEJS_DB_HOST/PORT/NAME/USER/PASS`.
 - Compose requires `POSTGRES_PASSWORD` in the production stack (URL-encoded password variant is supported); dev stack uses local dev credentials and `pnpm dev:setup` generates/preserves secrets.
 
@@ -138,10 +120,10 @@ OAuth/SSO (conditional): `GITHUB_ID/GITHUB_SECRET`, `GOOGLE_CLIENT_ID/GOOGLE_CLI
 
 Optional integrations stay intact: Notion (`NOTION_OAUTH_CLIENT_ID/SECRET`), Google Sheets (`GOOGLE_SHEETS_CLIENT_ID/SECRET/REDIRECT_URL`), Airtable (`AIRTABLE_CLIENT_ID`), Slack (`SLACK_CLIENT_ID/SECRET`), Stripe (`STRIPE_PUBLISHABLE_KEY/SECRET_KEY/WEBHOOK_SECRET`), AI (`AI_PROVIDER`, `AI_MODEL`, provider-specific credentials), Hub embedding/sentiment/emotions/translation provider settings, opt-in taxonomy and Qwen model services. None should be filled with invented production credentials.
 
-Telemetry/error tracking controls:
+Optional outbound services and error tracking
 
-- `TELEMETRY_DISABLED=1` disables Formbricks usage telemetry when no active EE license; upstream explicitly ignores this disable flag for licensed EE compliance telemetry.
-- Leave `POSTHOG_KEY` unset to disable PostHog clients and PostHog Next rewrites; no separate `POSTHOG_DISABLED` flag found.
+- `FMGMAKE_TELEMETRY_ENABLED=1` enables usage updates to the upstream license service. An Enterprise license may carry its own reporting terms.
+- `NEXT_PUBLIC_POSTHOG_API_KEY` enables PostHog. Supply it at build and runtime for browser analytics through the Next.js proxy.
 - Leave `SENTRY_DSN`, `SENTRY_AUTH_TOKEN`, `SENTRY_ENVIRONMENT` unset to disable runtime Sentry and authenticated build uploads; no separate app `SENTRY_DISABLED` flag found.
 - Leave `OTEL_EXPORTER_OTLP_ENDPOINT` unset to avoid exporting to an external OpenTelemetry collector; `OTEL_LOGS_ENABLED`, tracing sampler flags are optional.
 - Set `SPICEDB_TELEMETRY_ENDPOINT` empty in SpiceDB container (upstream dev compose already does).

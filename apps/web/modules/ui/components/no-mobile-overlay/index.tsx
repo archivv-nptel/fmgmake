@@ -28,7 +28,7 @@ export const NoMobileOverlay = () => {
           {t("common.mobile_overlay_surveys_look_good")}
         </p>
         <Button variant="default" asChild className="mt-8">
-          <a href="https://formbricks.com/docs/surveys/overview">
+          <a href="https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/overview.mdx">
             {t("common.learn_more")}
             <ExternalLinkIcon />
           </a>

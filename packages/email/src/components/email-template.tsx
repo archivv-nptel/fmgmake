@@ -2,17 +2,16 @@ import { Body, Column, Container, Head, Html, Img, Link, Row, Section, Tailwind,
 import { TEmailTemplateLegalProps } from "../types/email";
 import { TFunction } from "../types/translations";
 
-const fbLogoUrl = "https://app.formbricks.com/logo-transparent.png";
-const logoLink = "https://formbricks.com?utm_source=formbricks-app&utm_medium=email&utm_campaign=email_logo";
+const repositoryUrl = "https://github.com/archivv-nptel/fmgmake";
 const FORCE_LIGHT_COLOR_SCHEME = "only light";
 /**
- * Widths are also emitted as `width` HTML attributes, in px, to match the `w-60` / `w-80` classes.
+ * Widths are also emitted as `width` HTML attributes, in px, to match the `w-12` / `w-80` classes.
  * Tailwind compiles those classes to `rem`, and Outlook's Word rendering engine supports neither
  * `rem` nor `max-height` / `object-fit` — so without the attribute it constrains the logo not at
  * all and renders it at its natural size. An image wider than the email body cannot be centered,
  * which is why the width is part of fixing the centering rather than a separate concern.
  */
-const DEFAULT_LOGO_WIDTH = 240; // w-60
+const DEFAULT_LOGO_WIDTH = 48; // w-12
 const CUSTOM_LOGO_WIDTH = 320; // w-80
 
 interface EmailTemplateProps extends TEmailTemplateLegalProps {
@@ -31,7 +30,10 @@ export function EmailTemplate({
   imprintUrl,
   imprintAddress,
 }: EmailTemplateProps): React.JSX.Element {
-  const isDefaultLogo = !logoUrl || logoUrl === fbLogoUrl;
+  const configuredUrl = process.env.WEBAPP_URL?.trim().replace(/\/$/, "");
+  const appUrl = configuredUrl?.match(/^https?:\/\//) ? configuredUrl : undefined;
+  const defaultLogoUrl = appUrl ? `${appUrl}/favicon/android-chrome-192x192.png` : undefined;
+  const isDefaultLogo = !logoUrl || logoUrl === (appUrl && `${appUrl}/logo-transparent.png`);
 
   return (
     <Html>
@@ -64,14 +66,17 @@ export function EmailTemplate({
           <Row>
             <Column align="center" className="text-center">
               {isDefaultLogo ? (
-                <Link href={logoLink} target="_blank">
-                  <Img
-                    data-testid="default-logo-image"
-                    alt="Logo"
-                    className="mx-auto w-60"
-                    src={fbLogoUrl}
-                    width={DEFAULT_LOGO_WIDTH}
-                  />
+                <Link href={appUrl ?? repositoryUrl} target="_blank">
+                  {defaultLogoUrl && (
+                    <Img
+                      data-testid="default-logo-image"
+                      alt=""
+                      className="mx-auto w-12"
+                      src={defaultLogoUrl}
+                      width={DEFAULT_LOGO_WIDTH}
+                    />
+                  )}
+                  <Text className="m-0 text-lg font-semibold text-slate-900">FmgMake</Text>
                 </Link>
               ) : (
                 <Img
@@ -91,7 +96,7 @@ export function EmailTemplate({
           <Section className="mt-4 text-center text-sm">
             <Link
               className="m-0 text-sm font-normal text-slate-500"
-              href="https://formbricks.com/?utm_source=formbricks-app&utm_medium=email&utm_campaign=email_footer_text"
+              href={repositoryUrl}
               target="_blank"
               rel="noopener noreferrer">
               {t("emails.email_template_text_1")}

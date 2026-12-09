@@ -342,11 +342,11 @@ authzed:
 Cube is part of the baseline Formbricks v5 stack and is deployed by this chart by default
 (`cube.enabled: true`).
 
-- The bundled image is `ghcr.io/formbricks/cube`: the Cube API server and its Postgres driver on a
+- The bundled image is `ghcr.io/archivv-nptel/fmgmake-cube`: the Cube API server and its Postgres driver on a
   distroless Node runtime, with no shell, Python or Cube Store (built from
-  [`docker/cube-image`](https://github.com/formbricks/formbricks/tree/main/docker/cube-image)). Pointing
+  [`docker/cube-image`](https://github.com/archivv-nptel/fmgmake/tree/main/docker/cube-image)). Pointing
   `cube.image.repository` and `cube.image.tag` back at an upstream `cubejs/cube` release is supported; set
-  both together, since a tag on its own is resolved against `ghcr.io/formbricks/cube`.
+  both together, since a tag on its own is resolved against `ghcr.io/archivv-nptel/fmgmake-cube`.
 - For the chart-managed Cube, the chart renders `deployment.env.CUBEJS_API_URL` automatically as
   `http://formbricks-cube:4000` when using the default release name.
 - For an external Cube, set `cube.enabled: false` and point `deployment.env.CUBEJS_API_URL` at your
@@ -975,7 +975,7 @@ Upgrading from a chart that did not render the web container context:
 | deployment.extraVolumes                                            | list   | `[]`                                                                        | Additional app pod volumes.                               |
 | deployment.image.digest                                            | string | `""`                                                                        | When set, takes precedence over tag.                      |
 | deployment.image.pullPolicy                                        | string | `"IfNotPresent"`                                                            |                                                           |
-| deployment.image.repository                                        | string | `"ghcr.io/formbricks/formbricks"`                                           |                                                           |
+| deployment.image.repository                                        | string | `"ghcr.io/archivv-nptel/fmgmake"`                                           |                                                           |
 | deployment.image.tag                                               | string | `""`                                                                        |                                                           |
 | deployment.imagePullSecrets                                        | string | `""`                                                                        |                                                           |
 | deployment.lifecycle                                               | object | `{}`                                                                        | Optional app container lifecycle hooks.                   |

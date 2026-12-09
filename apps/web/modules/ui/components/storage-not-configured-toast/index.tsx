@@ -18,7 +18,7 @@ export const StorageNotConfiguredToast = ({
         : t("common.file_storage_not_set_up")}{" "}
       <a
         className="whitespace-nowrap underline"
-        href="https://formbricks.com/docs/self-hosting/configuration/file-uploads"
+        href="https://github.com/archivv-nptel/fmgmake/blob/main/docs/self-hosting/configuration/file-uploads.mdx"
         target="_blank"
         rel="noopener noreferrer">
         {t("common.learn_more")}

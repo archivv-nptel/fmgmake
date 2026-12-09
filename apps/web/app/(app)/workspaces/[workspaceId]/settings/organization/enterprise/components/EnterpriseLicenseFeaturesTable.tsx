@@ -45,7 +45,8 @@ const getFeatureDefinitions = (t: TFunction): TFeatureDefinition[] => {
     {
       key: "quotas",
       labelKey: t("workspace.settings.enterprise.quota_management"),
-      docsUrl: "https://formbricks.com/docs/surveys/general-features/quota-management",
+      docsUrl:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/general-features/quota-management.mdx",
     },
     {
       key: "feedbackDirectories",
@@ -60,7 +61,8 @@ const getFeatureDefinitions = (t: TFunction): TFeatureDefinition[] => {
     {
       key: "auditLogs",
       labelKey: t("workspace.settings.enterprise.audit_logs"),
-      docsUrl: "https://formbricks.com/docs/self-hosting/advanced/enterprise-features/audit-logging",
+      docsUrl:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/self-hosting/advanced/enterprise-features/audit-logging.mdx",
     },
     {
       key: "sso",
@@ -75,17 +77,20 @@ const getFeatureDefinitions = (t: TFunction): TFeatureDefinition[] => {
     {
       key: "spamProtection",
       labelKey: t("workspace.settings.enterprise.spam_protection_recaptcha"),
-      docsUrl: "https://formbricks.com/docs/surveys/general-features/spam-protection",
+      docsUrl:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/general-features/spam-protection.mdx",
     },
     {
       key: "twoFactorAuth",
       labelKey: t("workspace.settings.enterprise.two_factor_authentication"),
-      docsUrl: "https://formbricks.com/docs/platform/features/user-management/two-factor-auth",
+      docsUrl:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/platform/features/user-management/two-factor-auth.mdx",
     },
     {
       key: "workspaces",
       labelKey: t("workspace.settings.enterprise.custom_workspace_count"),
-      docsUrl: "https://formbricks.com/docs/self-hosting/advanced/license#what-features-are-free",
+      docsUrl:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/self-hosting/advanced/license.mdx#what-features-are-free",
     },
     {
       key: "aiSmartTools",
@@ -95,7 +100,7 @@ const getFeatureDefinitions = (t: TFunction): TFeatureDefinition[] => {
     {
       key: "workflows",
       labelKey: t("workspace.settings.enterprise.workflows"),
-      docsUrl: "https://formbricks.com/docs/workflows/overview",
+      docsUrl: "https://github.com/archivv-nptel/fmgmake/blob/main/docs/workflows/overview.mdx",
     },
     {
       // No feature page yet.

@@ -24,8 +24,8 @@ export type HubResult<T> = {
 
 export const NO_CONFIG_ERROR = {
   status: 0,
-  message: "HUB_API_KEY is not set; Hub integration is disabled.",
-  detail: "HUB_API_KEY is not set; Hub integration is disabled.",
+  message: "Hub integration requires HUB_API_URL and HUB_API_KEY.",
+  detail: "Hub integration requires HUB_API_URL and HUB_API_KEY.",
 } as const;
 
 /**

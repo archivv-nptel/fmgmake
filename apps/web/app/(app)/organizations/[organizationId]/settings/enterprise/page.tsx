@@ -177,7 +177,7 @@ const Page = async (props: Readonly<{ params: Promise<{ organizationId: string }
                   {t("workspace.settings.enterprise.enterprise_features")}
                 </h2>
                 <Link
-                  href="https://formbricks.com/docs/self-hosting/advanced/license"
+                  href="https://github.com/archivv-nptel/fmgmake/blob/main/docs/self-hosting/advanced/license.mdx"
                   target="_blank"
                   rel="noopener noreferrer nofollow"
                   referrerPolicy="no-referrer"

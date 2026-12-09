@@ -1,3 +1,12 @@
+x-fmgmake-image: &fmgmake-image
+  image: ghcr.io/archivv-nptel/fmgmake:latest
+  pull_policy: build
+  build:
+    context: ..
+    dockerfile: apps/web/Dockerfile
+    args:
+      NEXT_PUBLIC_POSTHOG_API_KEY: ${NEXT_PUBLIC_POSTHOG_API_KEY:-}
+
 x-formbricks-database: &formbricks-database
   DATABASE_URL: "postgresql://postgres:${POSTGRES_PASSWORD_URL_ENCODED:-${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}}@postgres:5432/formbricks?schema=public"
 
@@ -49,7 +58,7 @@ x-environment: &environment
     # To use external Redis/Valkey: remove the redis service below and update this URL
     REDIS_URL: redis://redis:6379
 
-    # Formbricks Hub (port 8080): API key required. Use e.g. openssl rand -hex 32
+    # Optional Hub credentials. Set both variables when enabling Hub.
     HUB_API_KEY: ${HUB_API_KEY:-}
 
     # Taxonomy service credentials are consumed by Hub/taxonomy only. Keep these
@@ -68,8 +77,8 @@ x-environment: &environment
     TAXONOMY_MAX_RECORDS: ""
     AWS_BEARER_TOKEN_BEDROCK: ""
 
-    # Base URL the Formbricks app uses to reach Hub. Defaults to the internal Hub service.
-    HUB_API_URL: ${HUB_API_URL:-http://hub:8080}
+    # Use http://hub:8080 for the optional bundled Hub profile.
+    HUB_API_URL: ${HUB_API_URL:-}
 
     # Hub database URL (optional). Default: same Postgres as Formbricks. Set only if Hub uses a separate DB.
     # HUB_DATABASE_URL:
@@ -88,6 +97,10 @@ x-environment: &environment
     # Enterprise License Key (More info at: https://formbricks.com/docs/self-hosting/license)
     # Required to access Enterprise-only features
     # ENTERPRISE_LICENSE_KEY:
+    # ENTERPRISE_LICENSE_SERVER_URL:
+    # FMGMAKE_TELEMETRY_ENABLED: "1"
+    NEXT_PUBLIC_POSTHOG_API_KEY: ${NEXT_PUBLIC_POSTHOG_API_KEY:-}
+    # SAML_AUDIENCE:
 
     ############################################# OPTIONAL (EMAIL CONFIGURATION) #############################################
 
@@ -392,7 +405,7 @@ services:
 
   # Run Formbricks Prisma migrations before Hub writes tables to the shared database.
   formbricks-migrate:
-    image: ghcr.io/formbricks/formbricks:latest
+    <<: *fmgmake-image
     restart: "no"
     env_file:
       - path: .env
@@ -413,7 +426,7 @@ services:
 
   formbricks:
     restart: always
-    image: ghcr.io/formbricks/formbricks:latest
+    <<: *fmgmake-image
     env_file:
       - path: .env
         required: false
@@ -442,7 +455,7 @@ services:
   # the normal stack. Example: docker compose --profile authzed-ops run --rm authzed-ops health
   authzed-ops:
     profiles: ["authzed-ops"]
-    image: ghcr.io/formbricks/formbricks:latest
+    <<: *fmgmake-image
     entrypoint: ["formbricks-authzed"]
     command: ["health"]
     environment:
@@ -472,7 +485,7 @@ services:
   # readiness, or liveness depend on SpiceDB. Existing installations are gated by formbricks.sh and
   # the explicit v6 migration acknowledgement before this release is started.
   authzed-initialize:
-    image: ghcr.io/formbricks/formbricks:latest
+    <<: *fmgmake-image
     restart: "no"
     entrypoint: ["formbricks-authzed"]
     command: ["upgrade", "prepare"]
@@ -497,12 +510,11 @@ services:
       spicedb:
         condition: service_healthy
 
-  # Run Hub DB migrations (goose + river) before the API starts. Uses same image; migrations are idempotent.
-  # Default tracks :latest so self-host updates (compose pull) advance Hub alongside the app image.
-  # Operators who want an immutable pin can set HUB_IMAGE_REF in docker/.env to either ":<tag>"
-  # (e.g. ":0.3.0") or "@sha256:<digest>". hub, hub-worker, and hub-migrate share the same value — no drift.
+  # Optional Hub sidecars. Set HUB_IMAGE to a full image reference and enable the hub profile.
+  # Hub API, worker and migrations share the same image.
   hub-migrate:
-    image: ghcr.io/formbricks/hub${HUB_IMAGE_REF:-:latest}
+    profiles: ["hub", "taxonomy"]
+    image: ${HUB_IMAGE:-}
     restart: "no"
     entrypoint: ["sh", "-c"]
     command:
@@ -515,10 +527,11 @@ services:
       formbricks-migrate:
         condition: service_completed_successfully
 
-  # Formbricks Hub API (ghcr.io/formbricks/hub). Set HUB_API_KEY. By default shares the Formbricks database; set HUB_DATABASE_URL to use a separate DB.
+  # Optional upstream Hub API. Set HUB_API_KEY. By default shares the Formbricks database; set HUB_DATABASE_URL to use a separate DB.
   hub:
+    profiles: ["hub", "taxonomy"]
     restart: always
-    image: ghcr.io/formbricks/hub${HUB_IMAGE_REF:-:latest}
+    image: ${HUB_IMAGE:-}
     depends_on:
       hub-migrate:
         condition: service_completed_successfully
@@ -530,8 +543,9 @@ services:
 
   # Hub worker processes every asynchronous Hub job, including webhooks and configured enrichments.
   hub-worker:
+    profiles: ["hub", "taxonomy"]
     restart: always
-    image: ghcr.io/formbricks/hub${HUB_IMAGE_REF:-:latest}
+    image: ${HUB_IMAGE:-}
     depends_on:
       hub-migrate:
         condition: service_completed_successfully
@@ -542,11 +556,12 @@ services:
       disable: true
     environment: *hub-runtime-environment
 
+  # Set TAXONOMY_IMAGE to a full image reference before enabling the taxonomy profile.
   # Optional AI taxonomy beta service. Enable with COMPOSE_PROFILES=taxonomy.
   taxonomy:
     restart: always
     profiles: ["taxonomy"]
-    image: ghcr.io/formbricks/taxonomy${TAXONOMY_IMAGE_REF:-:latest}
+    image: ${TAXONOMY_IMAGE:-}
     depends_on:
       hub:
         condition: service_started
@@ -637,10 +652,12 @@ services:
   # "CUBEJS_API_SECRET is required to run Cube" when the secret is empty.
   cube:
     restart: always
-    image: ghcr.io/formbricks/cube:1.8.25-1
+    image: ghcr.io/archivv-nptel/fmgmake-cube:latest
+    pull_policy: build
+    build:
+      context: ./cube-image
+      dockerfile: Dockerfile
     depends_on:
-      hub-migrate:
-        condition: service_completed_successfully
       postgres:
         condition: service_healthy
     environment:

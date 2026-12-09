@@ -70,9 +70,10 @@ export const OIDC_DISPLAY_NAME = env.OIDC_DISPLAY_NAME;
 export const OIDC_SIGNING_ALGORITHM = env.OIDC_SIGNING_ALGORITHM;
 
 export const SAML_DATABASE_URL = env.SAML_DATABASE_URL;
+// Jackson stores this tenant key on existing connections.
 export const SAML_TENANT = "formbricks.com";
 export const SAML_PRODUCT = "formbricks";
-export const SAML_AUDIENCE = "https://saml.formbricks.com";
+export const SAML_AUDIENCE = env.SAML_AUDIENCE ?? WEBAPP_URL;
 export const SAML_PATH = "/api/auth/saml/callback";
 
 export const SIGNUP_ENABLED = IS_FORMBRICKS_CLOUD || IS_DEVELOPMENT || E2E_TESTING;
@@ -342,12 +343,12 @@ export const IS_PLAIN_CHAT_CONFIGURED = isPlainChatConfigured({
 });
 
 // Formbricks-in-Formbricks: in-app surveys served by a Formbricks instance
-// (defaults to Formbricks Cloud). The widget only mounts when a workspace id is set.
+// The widget only mounts when a workspace ID is set.
 export const FORMBRICKS_WORKSPACE_ID = env.FORMBRICKS_WORKSPACE_ID;
-export const FORMBRICKS_APP_URL = env.FORMBRICKS_APP_URL || "https://app.formbricks.com";
+export const FORMBRICKS_APP_URL = env.FORMBRICKS_APP_URL || WEBAPP_URL;
 export const IS_FORMBRICKS_SURVEYS_CONFIGURED = Boolean(env.FORMBRICKS_WORKSPACE_ID);
 
-export const POSTHOG_KEY = env.POSTHOG_KEY;
+export const POSTHOG_KEY = env.NEXT_PUBLIC_POSTHOG_API_KEY;
 
 export const TURNSTILE_SECRET_KEY = env.TURNSTILE_SECRET_KEY;
 export const TURNSTILE_SITE_KEY = env.TURNSTILE_SITE_KEY;

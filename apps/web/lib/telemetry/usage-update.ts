@@ -104,9 +104,8 @@ export const sendTelemetryEvents = async () => {
     // ============================================================
     // CHECK 0: Non-Production Hard Skip
     // ============================================================
-    // Purpose: Unconditionally skip telemetry in dev and test/CI environments.
-    // No EE bypass — these are internal flags, not customer-facing.
-    if (E2E_TESTING || IS_DEVELOPMENT) {
+    // Require explicit opt-in before accessing the cache or checking a license. Development and E2E builds always skip.
+    if (env.FMGMAKE_TELEMETRY_ENABLED !== "1" || E2E_TESTING || IS_DEVELOPMENT) {
       return;
     }
 

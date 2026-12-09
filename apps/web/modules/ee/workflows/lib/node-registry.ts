@@ -133,7 +133,7 @@ const webhookTriggerEntry: TWorkflowNodeRegistryEntry = {
   category: "trigger",
   icon: "webhook",
   title: (_node, t) => t("workspace.workflows.webhook_trigger"),
-  docsUrl: "https://formbricks.com/docs/workflows/webhook-trigger",
+  docsUrl: "https://github.com/archivv-nptel/fmgmake/blob/main/docs/workflows/webhook-trigger.mdx",
   summary: (_node, t) => t("workspace.workflows.webhook_trigger_summary"),
   ConfigForm: eraseForm(WorkflowWebhookTriggerForm),
 };

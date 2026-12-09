@@ -21,23 +21,23 @@ import { DocumentationLinksSection } from "./documentation-links-section";
 
 const createDocumentationLinks = (t: ReturnType<typeof useTranslation>["t"]) => [
   {
-    href: "https://formbricks.com/docs/surveys/website-app-surveys/framework-guides#html",
+    href: "https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/website-app-surveys/framework-guides.mdx#html",
     title: t("workspace.surveys.summary.in_app.html_embed"),
   },
   {
-    href: "https://formbricks.com/docs/surveys/website-app-surveys/framework-guides#react-js",
+    href: "https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/website-app-surveys/framework-guides.mdx#react-js",
     title: t("workspace.surveys.summary.in_app.javascript_sdk"),
   },
   {
-    href: "https://formbricks.com/docs/surveys/website-app-surveys/framework-guides#swift",
+    href: "https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/website-app-surveys/framework-guides.mdx#swift",
     title: t("workspace.surveys.summary.in_app.ios_sdk"),
   },
   {
-    href: "https://formbricks.com/docs/surveys/website-app-surveys/framework-guides#android",
+    href: "https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/website-app-surveys/framework-guides.mdx#android",
     title: t("workspace.surveys.summary.in_app.kotlin_sdk"),
   },
   {
-    href: "https://formbricks.com/docs/surveys/website-app-surveys/framework-guides#react-native",
+    href: "https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/website-app-surveys/framework-guides.mdx#react-native",
     title: t("workspace.surveys.summary.in_app.react_native_sdk"),
   },
 ];

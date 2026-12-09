@@ -69,7 +69,8 @@ const Page = async (props: { readonly params: Promise<{ workspaceId: string }> }
   const appSetupCompleted = !!workspace.appSetupCompleted;
   const integrationCards = [
     {
-      docsHref: "https://formbricks.com/docs/platform/features/integrations/zapier",
+      docsHref:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/platform/features/integrations/zapier.mdx",
       docsText: t("common.docs"),
       docsNewTab: true,
       connectHref: "https://zapier.com/apps/formbricks/integrations",
@@ -86,7 +87,8 @@ const Page = async (props: { readonly params: Promise<{ workspaceId: string }> }
       connectHref: `/workspaces/${params.workspaceId}/settings/workspace/integrations/webhooks`,
       connectText: t("workspace.integrations.manage_webhooks"),
       connectNewTab: false,
-      docsHref: "https://formbricks.com/docs/platform/features/integrations/webhooks",
+      docsHref:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/platform/features/integrations/webhooks.mdx",
       docsText: t("common.docs"),
       docsNewTab: true,
       label: "Webhooks",
@@ -100,7 +102,8 @@ const Page = async (props: { readonly params: Promise<{ workspaceId: string }> }
       connectHref: `/workspaces/${params.workspaceId}/settings/workspace/integrations/google-sheets`,
       connectText: `${isGoogleSheetsIntegrationConnected ? t("common.manage") : t("common.connect")}`,
       connectNewTab: false,
-      docsHref: "https://formbricks.com/docs/platform/features/integrations/google-sheets",
+      docsHref:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/platform/features/integrations/google-sheets.mdx",
       docsText: t("common.docs"),
       docsNewTab: true,
       label: "Google Sheets",
@@ -114,7 +117,8 @@ const Page = async (props: { readonly params: Promise<{ workspaceId: string }> }
       connectHref: `/workspaces/${params.workspaceId}/settings/workspace/integrations/airtable`,
       connectText: `${isAirtableIntegrationConnected ? t("common.manage") : t("common.connect")}`,
       connectNewTab: false,
-      docsHref: "https://formbricks.com/docs/platform/features/integrations/airtable",
+      docsHref:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/platform/features/integrations/airtable.mdx",
       docsText: t("common.docs"),
       docsNewTab: true,
       label: "Airtable",
@@ -128,7 +132,8 @@ const Page = async (props: { readonly params: Promise<{ workspaceId: string }> }
       connectHref: `/workspaces/${params.workspaceId}/settings/workspace/integrations/slack`,
       connectText: `${isSlackIntegrationConnected ? t("common.manage") : t("common.connect")}`,
       connectNewTab: false,
-      docsHref: "https://formbricks.com/docs/platform/features/integrations/slack",
+      docsHref:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/platform/features/integrations/slack.mdx",
       docsText: t("common.docs"),
       docsNewTab: true,
       label: "Slack",
@@ -139,7 +144,8 @@ const Page = async (props: { readonly params: Promise<{ workspaceId: string }> }
       disabled: isReadOnly,
     },
     {
-      docsHref: "https://formbricks.com/docs/platform/features/integrations/n8n",
+      docsHref:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/platform/features/integrations/n8n.mdx",
       connectText: `${isN8nIntegrationConnected ? t("common.manage") : t("common.connect")}`,
       docsText: t("common.docs"),
       docsNewTab: true,
@@ -153,7 +159,8 @@ const Page = async (props: { readonly params: Promise<{ workspaceId: string }> }
       disabled: isReadOnly,
     },
     {
-      docsHref: "https://formbricks.com/docs/platform/features/integrations/make",
+      docsHref:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/platform/features/integrations/make.mdx",
       docsText: t("common.docs"),
       docsNewTab: true,
       connectHref: "https://www.make.com/en/integrations/formbricks",
@@ -170,7 +177,8 @@ const Page = async (props: { readonly params: Promise<{ workspaceId: string }> }
       connectHref: `/workspaces/${params.workspaceId}/settings/workspace/integrations/notion`,
       connectText: `${isNotionIntegrationConnected ? t("common.manage") : t("common.connect")}`,
       connectNewTab: false,
-      docsHref: "https://formbricks.com/docs/platform/features/integrations/notion",
+      docsHref:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/platform/features/integrations/notion.mdx",
       docsText: t("common.docs"),
       docsNewTab: true,
       label: "Notion",
@@ -181,7 +189,8 @@ const Page = async (props: { readonly params: Promise<{ workspaceId: string }> }
       disabled: isReadOnly,
     },
     {
-      docsHref: "https://formbricks.com/docs/platform/features/integrations/activepieces",
+      docsHref:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/platform/features/integrations/activepieces.mdx",
       docsText: t("common.docs"),
       docsNewTab: true,
       connectHref: "https://www.activepieces.com/pieces/formbricks",

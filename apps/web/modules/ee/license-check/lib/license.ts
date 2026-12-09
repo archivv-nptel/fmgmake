@@ -24,9 +24,14 @@ const LICENSE_SERVER_URL = resolveLicenseServerUrl({
 });
 const IS_LICENSE_SERVER_OVERRIDDEN = LICENSE_SERVER_URL !== getDefaultLicenseServerUrl(env.ENVIRONMENT);
 
-if (env.ENTERPRISE_LICENSE_SERVER_URL && !IS_LICENSE_SERVER_OVERRIDDEN) {
+if (
+  env.ENTERPRISE_LICENSE_KEY &&
+  env.ENTERPRISE_LICENSE_SERVER_URL &&
+  !IS_LICENSE_SERVER_OVERRIDDEN &&
+  env.ENTERPRISE_LICENSE_SERVER_URL !== LICENSE_SERVER_URL
+) {
   logger.warn(
-    "ENTERPRISE_LICENSE_SERVER_URL is ignored: it only applies to a development server with a loopback host"
+    "ENTERPRISE_LICENSE_SERVER_URL is ignored: it use an official license server or a loopback host in development"
   );
 }
 
@@ -552,8 +557,6 @@ export const fetchLicense = async (): Promise<TEnterpriseLicenseDetails | null> 
 const computeLicenseState = async (
   liveLicenseDetails: TEnterpriseLicenseDetails | null
 ): Promise<TEnterpriseLicenseResult> => {
-  validateConfig();
-
   if (!env.ENTERPRISE_LICENSE_KEY || env.ENTERPRISE_LICENSE_KEY.length === 0) {
     return {
       active: false,
@@ -565,6 +568,7 @@ const computeLicenseState = async (
     };
   }
 
+  validateConfig();
   const currentTime = new Date();
   const previousResult = await getPreviousResult();
   const fallbackLevel = getFallbackLevel(liveLicenseDetails, previousResult, currentTime);

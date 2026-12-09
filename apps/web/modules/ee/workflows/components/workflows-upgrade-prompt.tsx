@@ -29,7 +29,7 @@ export const WorkflowsUpgradePrompt = async ({ organizationId }: Readonly<Workfl
           },
           {
             text: t("common.learn_more"),
-            href: "https://formbricks.com/docs/workflows/overview",
+            href: "https://github.com/archivv-nptel/fmgmake/blob/main/docs/workflows/overview.mdx",
           },
         ]}
       />

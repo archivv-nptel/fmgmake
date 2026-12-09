@@ -87,7 +87,8 @@ export const InstallMethodCards = ({
           {htmlSnippet}
         </CodeBlock>
       ),
-      docsHref: "https://formbricks.com/docs/surveys/website-app-surveys/framework-guides#html",
+      docsHref:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/website-app-surveys/framework-guides.mdx#html",
     },
     {
       id: "react",
@@ -102,7 +103,8 @@ export const InstallMethodCards = ({
           {reactSnippet}
         </CodeBlock>
       ),
-      docsHref: "https://formbricks.com/docs/surveys/website-app-surveys/framework-guides#react-js",
+      docsHref:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/website-app-surveys/framework-guides.mdx#react-js",
     },
     {
       id: "nextjs",
@@ -118,7 +120,8 @@ export const InstallMethodCards = ({
           {nextjsSnippet}
         </CodeBlock>
       ),
-      docsHref: "https://formbricks.com/docs/surveys/website-app-surveys/framework-guides#next-js",
+      docsHref:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/website-app-surveys/framework-guides.mdx#next-js",
     },
     {
       id: "vue",
@@ -133,7 +136,8 @@ export const InstallMethodCards = ({
           {vueSnippet}
         </CodeBlock>
       ),
-      docsHref: "https://formbricks.com/docs/surveys/website-app-surveys/framework-guides#vue-js",
+      docsHref:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/website-app-surveys/framework-guides.mdx#vue-js",
     },
   ];
 
@@ -151,7 +155,8 @@ export const InstallMethodCards = ({
           {reactNativeSnippet}
         </CodeBlock>
       ),
-      docsHref: "https://formbricks.com/docs/surveys/website-app-surveys/framework-guides#react-native",
+      docsHref:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/website-app-surveys/framework-guides.mdx#react-native",
     },
     {
       id: "swift",
@@ -166,7 +171,8 @@ export const InstallMethodCards = ({
           {swiftSnippet}
         </CodeBlock>
       ),
-      docsHref: "https://formbricks.com/docs/surveys/website-app-surveys/framework-guides#swift",
+      docsHref:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/website-app-surveys/framework-guides.mdx#swift",
     },
     {
       id: "android",
@@ -181,7 +187,8 @@ export const InstallMethodCards = ({
           {androidSnippet}
         </CodeBlock>
       ),
-      docsHref: "https://formbricks.com/docs/surveys/website-app-surveys/framework-guides#android",
+      docsHref:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/website-app-surveys/framework-guides.mdx#android",
     },
     {
       id: "flutter",
@@ -196,7 +203,8 @@ export const InstallMethodCards = ({
           {flutterSnippet}
         </CodeBlock>
       ),
-      docsHref: "https://formbricks.com/docs/surveys/website-app-surveys/framework-guides#flutter",
+      docsHref:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/website-app-surveys/framework-guides.mdx#flutter",
     },
   ];
 
@@ -249,7 +257,8 @@ export const InstallMethodCards = ({
           {htmlSnippet}
         </CodeBlock>
       ),
-      docsHref: "https://formbricks.com/docs/surveys/website-app-surveys/google-tag-manager",
+      docsHref:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/website-app-surveys/google-tag-manager.mdx",
     },
     {
       id: "wordpress",
@@ -262,7 +271,8 @@ export const InstallMethodCards = ({
         t("workspace.app-connection.install_method_wordpress_step_3"),
         t("workspace.app-connection.install_method_wordpress_step_4"),
       ],
-      docsHref: "https://formbricks.com/docs/platform/features/integrations/wordpress",
+      docsHref:
+        "https://github.com/archivv-nptel/fmgmake/blob/main/docs/platform/features/integrations/wordpress.mdx",
     },
   ];
 

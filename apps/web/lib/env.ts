@@ -669,7 +669,7 @@ const parsedEnv = createEnv({
     ENTERPRISE_LICENSE_KEY: z.string().optional(),
     // Development only: a local licence server for QA. Ignored unless NODE_ENV is "development" and the
     // host is loopback (`resolveLicenseServerUrl` in modules/ee/license-check/lib/license-server-url.ts).
-    ENTERPRISE_LICENSE_SERVER_URL: z.url().optional(),
+    ENTERPRISE_LICENSE_SERVER_URL: z.string().optional(),
     ENVIRONMENT: z.enum(["production", "staging"]).prefault("production"),
     GITHUB_ID: z.string().optional(),
     GITHUB_SECRET: z.string().optional(),
@@ -709,8 +709,8 @@ const parsedEnv = createEnv({
     CUBEJS_JWT_ISSUER: ZOptionalNonEmptyString,
     HTTP_PROXY: z.url().optional(),
     HTTPS_PROXY: z.url().optional(),
-    HUB_API_URL: z.url(),
-    HUB_API_KEY: z.string().trim().min(1),
+    HUB_API_URL: z.preprocess(emptyStringToUndefined, z.url().optional()),
+    HUB_API_KEY: ZOptionalNonEmptyString,
     IMPRINT_URL: z
       .url()
       .optional()
@@ -737,9 +737,12 @@ const parsedEnv = createEnv({
     // instance that hosts the surveys (defaults to Formbricks Cloud). When
     // FORMBRICKS_WORKSPACE_ID is set, the survey widget is mounted in the app.
     FORMBRICKS_WORKSPACE_ID: z.string().optional(),
-    FORMBRICKS_APP_URL: z.url().optional(),
+    FORMBRICKS_APP_URL: z.preprocess(emptyStringToUndefined, z.url().optional()),
     IS_FORMBRICKS_CLOUD: z.enum(["1", "0"]).optional(),
     POSTHOG_KEY: z.string().optional(),
+    NEXT_PUBLIC_POSTHOG_API_KEY: ZOptionalNonEmptyString,
+    FMGMAKE_TELEMETRY_ENABLED: z.preprocess(emptyStringToUndefined, z.enum(["0", "1"]).optional()),
+    SAML_AUDIENCE: z.preprocess(emptyStringToUndefined, z.url().optional()),
     LOG_LEVEL: z.enum(["debug", "info", "warn", "error", "fatal"]).optional(),
     MAIL_FROM: z.email().optional(),
     // `NEXTAUTH_*` are the undocumented backward-compatible alias for `BETTER_AUTH_*` (ENG-2599);
@@ -989,6 +992,9 @@ const parsedEnv = createEnv({
     FORMBRICKS_APP_URL: process.env.FORMBRICKS_APP_URL,
     IS_FORMBRICKS_CLOUD: process.env.IS_FORMBRICKS_CLOUD,
     POSTHOG_KEY: process.env.POSTHOG_KEY,
+    NEXT_PUBLIC_POSTHOG_API_KEY: process.env.NEXT_PUBLIC_POSTHOG_API_KEY,
+    FMGMAKE_TELEMETRY_ENABLED: process.env.FMGMAKE_TELEMETRY_ENABLED,
+    SAML_AUDIENCE: process.env.SAML_AUDIENCE,
     LOG_LEVEL: process.env.LOG_LEVEL,
     MAIL_FROM: process.env.MAIL_FROM,
     MAIL_FROM_NAME: process.env.MAIL_FROM_NAME,
@@ -1090,7 +1096,7 @@ export const assertAuthzedRuntimeConfiguration = (): void => {
       addEnvIssue(
         ctx,
         "AUTHZED_ENABLED",
-        "Formbricks v6 requires AUTHZED_ENABLED=true; configure SpiceDB before starting the server. See https://formbricks.com/docs/self-hosting/configuration/authzed-operations"
+        "Formbricks v6 requires AUTHZED_ENABLED=true; configure SpiceDB before starting the server. See https://github.com/archivv-nptel/fmgmake/blob/main/docs/self-hosting/configuration/authzed-operations.mdx"
       );
     }
     // Report missing credentials even when enablement was omitted.
@@ -1103,7 +1109,7 @@ export const assertAuthzedRuntimeConfiguration = (): void => {
       addEnvIssue(
         ctx,
         "AUTHZED_CONSISTENCY",
-        `Formbricks v6 requires AUTHZED_CONSISTENCY=fully_consistent, but it ${current}. Set AUTHZED_CONSISTENCY=fully_consistent in your .env or deployment environment and restart. See https://formbricks.com/docs/self-hosting/configuration/authzed-operations`
+        `Formbricks v6 requires AUTHZED_CONSISTENCY=fully_consistent, but it ${current}. Set AUTHZED_CONSISTENCY=fully_consistent in your .env or deployment environment and restart. See https://github.com/archivv-nptel/fmgmake/blob/main/docs/self-hosting/configuration/authzed-operations.mdx`
       );
     }
   }).safeParse(env);

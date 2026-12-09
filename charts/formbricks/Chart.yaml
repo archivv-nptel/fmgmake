@@ -1,20 +1,20 @@
 apiVersion: v2
 name: formbricks
-description: A Helm chart for Formbricks with PostgreSQL, Valkey
+description: A Helm chart for FmgMake with PostgreSQL, Valkey
 type: application
 # Helm chart Version
 version: 0.0.0-dev
 # This is the version number of the application being deployed.
 appVersion: "6.0.0"
-icon: https://formbricks.com/favicon.ico
+icon: https://github.com/archivv-nptel/fmgmake/raw/main/apps/web/public/favicon.ico
 keywords:
-  - formbricks
+  - fmgmake
   - postgresql
   - valkey
-home: https://formbricks.com/docs/self-hosting/setup/kubernetes
+home: https://github.com/archivv-nptel/fmgmake/tree/main/charts/formbricks
 maintainers:
-  - name: Formbricks
-    email: info@formbricks.com
+  - name: archivv-nptel
+    url: https://github.com/archivv-nptel
 dependencies:
   - name: spicedb-operator
     alias: spicedbOperator
@@ -40,3 +40,5 @@ dependencies:
     version: "0.1.11"
     repository: "https://vllm-project.github.io/production-stack"
     condition: llm.enabled
+sources:
+  - https://github.com/archivv-nptel/fmgmake

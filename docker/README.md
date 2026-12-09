@@ -28,41 +28,19 @@ The script will prompt you for the following information:
 
 That's it! After running the command and providing the required information, visit the domain name you entered, and you should see the Formbricks home wizard!
 
-## Formbricks Hub and Cube
+## Compose and optional analytics services
 
-The stack includes the [Formbricks Hub](https://github.com/formbricks/hub) API and worker
-(`ghcr.io/formbricks/hub`) plus the bundled Cube service. Hub and Cube share the same database as Formbricks by
-default, and all three services start as part of the baseline `docker compose up`.
+Run FmgMake Compose from this checkout so Docker can read the web and Cube build contexts. See the
+[Docker setup guide](../docs/self-hosting/setup/docker.mdx). The upstream `formbricks.sh` installer targets
+upstream releases.
 
-- **Migrations**: A `formbricks-migrate` service runs Formbricks Prisma migrations before `hub-migrate` writes Hub tables to the shared database. `hub-migrate` then runs Hub's database migrations (goose + river) before the Hub API and `hub-worker` start. Both migration services run on every `docker compose up` and are idempotent. The worker consumes PostgreSQL-backed asynchronous jobs such as webhook delivery and configured enrichments.
-- **Production with bundled PostgreSQL** (`docker/docker-compose.yml`): Set `POSTGRES_PASSWORD` to a unique random value and set
-  non-empty `HUB_API_KEY`, `CUBEJS_API_SECRET`, `AUTHZED_TOKEN`, and `AUTHZED_DATABASE_PASSWORD` values in
-  `.env` before starting the stack. Keep
-  `POSTGRES_PASSWORD` unchanged after the database volume has been initialized. The installer also writes a
-  URL-encoded companion for connection strings. Manual installs only need to set
-  `POSTGRES_PASSWORD_URL_ENCODED` when the raw password contains URI-reserved characters; existing URL-safe
-  passwords continue to work through the raw-value fallback. The `docker compose config >/dev/null` command
-  validates Compose syntax and fails when `POSTGRES_PASSWORD` is missing; other missing secrets are reported by
-  the service that needs them at startup. `HUB_API_URL` defaults to `http://hub:8080` and `CUBEJS_API_URL`
-  defaults to `http://cube:4000` so the Formbricks app reaches Hub and Cube inside the Compose network. Cube JWT
-  issuer/audience default to `formbricks-web` and `formbricks-cube`, and the bundled Cube service exposes only
-  `meta,data` API scopes. The bundled single-replica Cube uses in-memory cache and queue storage and defaults
-  `CUBEJS_EXTERNAL_DEFAULT` to `false`, so it does not require Cube Store. If you add external pre-aggregations,
-  configure Cube Store before overriding `CUBEJS_EXTERNAL_DEFAULT=true`. Override `HUB_DATABASE_URL` and
-  `CUBEJS_DB_*` only if Hub or Cube should use a separate database. The Hub image tracks `:latest` by default so
-  `formbricks.sh update` advances Hub in lockstep with the app. `hub`, `hub-worker`, and `hub-migrate` always
-  resolve to the same image. To pin to an immutable reference, set `HUB_IMAGE_REF` in `docker/.env` to either a
-  tag (e.g. `:0.3.0`) or a digest (e.g. `@sha256:14db7b3d...`).
-- **Existing production installs**: Pulling new images does not replace an existing `docker-compose.yml`.
-  Merge the release-matched Hub runtime anchor and `hub-worker` service when you can — the updater warns and
-  continues when the worker is absent, and the next major release will require it. See the
-  [migration guide](../docs/self-hosting/advanced/migration.mdx#hub-worker-for-docker). Also add
-  `CUBEJS_EXTERNAL_DEFAULT: ${CUBEJS_EXTERNAL_DEFAULT:-false}` to the Cube service's `environment` block when
-  upgrading a Compose file that predates that default. The bundled Cube image is now `ghcr.io/formbricks/cube`
-  (built from [`cube-image/`](cube-image/README.md)), which has no shell, so replace the whole `cube` service
-  rather than only its `image:`; see the
-  [migration guide](../docs/self-hosting/advanced/migration.mdx#bundled-cube-image-action-required-for-some-deployments).
-- **Development** (`docker-compose.dev.yml`): Hub uses a dedicated local `hub` database and `HUB_API_KEY` defaults to `dev-api-key`. The dev stack starts `hub` plus `hub-worker`; set `EMBEDDING_PROVIDER`, `EMBEDDING_MODEL`, and any provider credentials in the repo root `.env` to enable Hub embeddings locally. See the [Hub embeddings environment reference](https://hub.formbricks.com/reference/environment-variables/#embeddings) for provider-specific values. Cube starts with the dev stack, `CUBEJS_API_URL` defaults to `http://localhost:4000`, and `pnpm dev:setup` generates `CUBEJS_API_SECRET` in the repo root `.env`. The Hub image is pinned to a semver tag (`hub`, `hub-worker`, and `hub-migrate` share the same value); override `HUB_IMAGE_TAG` in the repo root `.env` to test a specific Hub release.
+- Set `COMPOSE_PROFILES=hub`, `HUB_IMAGE`, `HUB_API_URL`, and `HUB_API_KEY` to enable Hub features.
+  In the production stack, use `http://hub:8080`. In development, use `http://localhost:8080`.
+  Compose uses the same image for the API, worker, and migrator.
+- With the `taxonomy` profile, set `TAXONOMY_IMAGE` and the Hub settings. Use full image references.
+- Use `CUBEJS_API_SECRET` to authenticate Cube and set its `CUBEJS_DB_*` variables to the database
+  containing Hub tables for Hub-backed analytics. The local Cube image uses in-memory cache and
+  queue storage.
 
 ## AuthZed / SpiceDB
 
@@ -262,7 +240,7 @@ docker compose --profile taxonomy exec -T taxonomy python -c 'import os, urllib.
 
 The taxonomy service remains internal to the compose network by default. `TAXONOMY_MAX_RECORDS` defaults to `10000`; change it only after sizing CPU, memory, and LLM capacity.
 
-For local unreleased taxonomy testing, build the taxonomy image as `ghcr.io/formbricks/taxonomy:local`, set `TAXONOMY_IMAGE_REF=:local` and `COMPOSE_PROFILES=taxonomy` in `.env`, and start the stack.
+For local unreleased taxonomy testing, build the taxonomy image as `ghcr.io/formbricks/taxonomy:local`, set `TAXONOMY_IMAGE=ghcr.io/formbricks/taxonomy:local` and `COMPOSE_PROFILES=taxonomy` in `.env`, and start the stack.
 
 The one-click installer does not prompt for taxonomy settings. One-click users can enable the beta later by editing `./formbricks/.env`, adding the variables above, and restarting with `docker compose up -d`.
 

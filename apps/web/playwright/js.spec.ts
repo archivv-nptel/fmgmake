@@ -171,7 +171,7 @@ test.describe("JS Package Test", async () => {
     await expect(widget.getByText(PUBLIC_API_SURVEY_NAME_PLACEHOLDER)).toHaveCount(0);
 
     await expect(
-      page.locator("#questionCard-0").getByRole("link", { name: "Powered by Formbricks" })
+      page.locator("#questionCard-0").getByRole("link", { name: "Powered by FmgMake" })
     ).toBeVisible();
 
     // Fill the survey

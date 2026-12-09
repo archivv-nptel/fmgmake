@@ -48,19 +48,19 @@ const globalForHub = globalThis as unknown as {
 };
 
 /**
- * Returns a shared Formbricks Hub API client when HUB_API_KEY is set.
+ * Returns a shared Formbricks Hub API client when HUB_API_KEY and HUB_API_URL are set.
  * Uses a global singleton so the same instance is reused across the process
  * (and across Next.js HMR in development). When the key is not set, returns
  * null and does not cache that result so a later call with the key set
  * can create the client.
  */
 export const getHubClient = (): Client | null => {
+  const { HUB_API_KEY: apiKey, HUB_API_URL: baseUrl } = env;
+  if (!apiKey || !baseUrl) return null;
   if (globalForHub.formbricksHubHeyApiClient) {
     return globalForHub.formbricksHubHeyApiClient;
   }
-  const apiKey = env.HUB_API_KEY;
-  if (!apiKey) return null;
-  const client = buildHubClient(apiKey, env.HUB_API_URL);
+  const client = buildHubClient(apiKey, baseUrl);
   globalForHub.formbricksHubHeyApiClient = client;
   return client;
 };

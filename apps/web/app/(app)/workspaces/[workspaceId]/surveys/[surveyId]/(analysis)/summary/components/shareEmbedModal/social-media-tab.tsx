@@ -101,7 +101,7 @@ export const SocialMediaTab: React.FC<SocialMediaTabProps> = ({ surveyUrl, surve
         <AlertButton
           onClick={() => {
             window.open(
-              "https://formbricks.com/docs/surveys/link-surveys/source-tracking",
+              "https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/link-surveys/source-tracking.mdx",
               "_blank",
               "noopener,noreferrer"
             );

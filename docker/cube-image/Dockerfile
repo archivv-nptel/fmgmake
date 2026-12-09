@@ -1,4 +1,4 @@
-# ghcr.io/formbricks/cube: the Cube API server and its Postgres driver on a distroless Node runtime.
+# ghcr.io/archivv-nptel/fmgmake-cube: the Cube API server and its Postgres driver on a distroless Node runtime.
 # It carries no shell, package manager, Python or Cube Store. See README.md for what is left out and
 # why, and for how to bump it.
 
@@ -43,8 +43,8 @@ RUN set -eu; \
 
 FROM gcr.io/distroless/nodejs24-debian13:nonroot@sha256:088a01637f22908632ba09018be2e0b516f2fa6f7869c191d29491139db43c78
 
-LABEL org.opencontainers.image.source="https://github.com/formbricks/formbricks" \
-  org.opencontainers.image.description="Cube API server for Formbricks analytics, on a distroless Node runtime"
+LABEL org.opencontainers.image.source="https://github.com/archivv-nptel/fmgmake" \
+  org.opencontainers.image.description="Cube API server for FmgMake analytics, on a distroless Node runtime"
 
 # /nodejs/bin on PATH lets `node -e ...` healthchecks resolve `node` without a shell. NODE_PATH mirrors
 # the upstream cubejs/cube image so a mounted cube.js can require Cube's own packages.

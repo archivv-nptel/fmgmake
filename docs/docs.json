@@ -16,22 +16,16 @@
   "favicon": "/images/favicon.svg",
   "footer": {
     "socials": {
-      "github": "https://github.com/formbricks/formbricks",
+      "github": "https://github.com/archivv-nptel/fmgmake",
       "linkedin": "https://linkedin.com/company/formbricks",
       "x": "https://x.com/formbricks"
-    }
-  },
-  "integrations": {
-    "posthog": {
-      "apiHost": "https://eu.i.posthog.com",
-      "apiKey": "phc_zJO1n3rjHlhqKiJ0gqLDwT4qvfWF1wzHDq2gfl0moQm"
     }
   },
   "logo": {
     "dark": "/images/logo-dark.svg",
     "light": "/images/logo-light.svg"
   },
-  "name": "Documentation - Formbricks",
+  "name": "Documentation - FmgMake",
   "navbar": {
     "links": [
       {
@@ -39,12 +33,12 @@
         "label": "Release notes"
       },
       {
-        "href": "https://github.com/formbricks/formbricks/discussions",
+        "href": "https://github.com/archivv-nptel/fmgmake/discussions",
         "label": "Support"
       }
     ],
     "primary": {
-      "href": "https://app.formbricks.com",
+      "href": "https://github.com/archivv-nptel/fmgmake",
       "label": "Go to app",
       "type": "button"
     }

@@ -7,13 +7,13 @@ export function FormbricksBranding() {
     <span className="flex justify-center">
       <a
         data-fb-part={FB_PART.branding}
-        href="https://formbricks.com?utm_source=formbricks-app&utm_medium=survey&utm_campaign=powered_by_badge"
+        href="https://github.com/archivv-nptel/fmgmake"
         target="_blank"
-        rel="noopener">
+        rel="noopener noreferrer">
         <p className="text-signature text-xs">
           {t("common.powered_by")}{" "}
           <b>
-            <span className="text-branding-text hover:text-signature">Formbricks</span>
+            <span className="text-branding-text hover:text-signature">FmgMake</span>
           </b>
         </p>
       </a>

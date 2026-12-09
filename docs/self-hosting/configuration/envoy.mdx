@@ -14,10 +14,10 @@ Choose who owns the two cluster-wide CRD sets before enabling Envoy:
 
 | Arrangement | Formbricks controller | Formbricks CRDs | Values example |
 | --- | --- | --- | --- |
-| Bundled controller and both CRD sets | Yes | Both sets | [Bundled](https://github.com/formbricks/formbricks/blob/main/charts/formbricks/examples/envoy/bundled.yaml) |
-| Platform Gateway API, separate Envoy CRDs | Yes | Neither set | [Platform Gateway API](https://github.com/formbricks/formbricks/blob/main/charts/formbricks/examples/envoy/platform-gateway-api.yaml) |
-| Both CRD sets managed externally | Yes | Neither set | [External CRDs](https://github.com/formbricks/formbricks/blob/main/charts/formbricks/examples/envoy/external-crds.yaml) |
-| Shared platform Envoy controller and CRDs | No | Neither set | [Shared controller](https://github.com/formbricks/formbricks/blob/main/charts/formbricks/examples/envoy/shared-controller.yaml) |
+| Bundled controller and both CRD sets | Yes | Both sets | [Bundled](https://github.com/archivv-nptel/fmgmake/blob/main/charts/formbricks/examples/envoy/bundled.yaml) |
+| Platform Gateway API, separate Envoy CRDs | Yes | Neither set | [Platform Gateway API](https://github.com/archivv-nptel/fmgmake/blob/main/charts/formbricks/examples/envoy/platform-gateway-api.yaml) |
+| Both CRD sets managed externally | Yes | Neither set | [External CRDs](https://github.com/archivv-nptel/fmgmake/blob/main/charts/formbricks/examples/envoy/external-crds.yaml) |
+| Shared platform Envoy controller and CRDs | No | Neither set | [Shared controller](https://github.com/archivv-nptel/fmgmake/blob/main/charts/formbricks/examples/envoy/shared-controller.yaml) |
 
 For a chart-managed Envoy controller, configure a dedicated Redis/Valkey rate-limit backend:
 
@@ -74,12 +74,12 @@ keep `crds.gatewayAPI.channel=experimental` until clients using Experimental-onl
 both-sets variant over provider-owned Gateway API CRDs. The Gateway API bundle must serve the types Envoy
 needs, including `BackendTLSPolicy` and `ListenerSet`. The OCI install does not
 place chart scripts in your working directory. Use the immutable source commit from the
-[chart publication run](https://github.com/formbricks/formbricks/actions/workflows/release-helm-chart.yml)
+[chart publication run](https://github.com/archivv-nptel/fmgmake/actions/workflows/release-helm-chart.yml)
 for your installed chart version, then run the optional, read-only preflight after the CRD owner provisions the CRDs:
 
 ```bash
 FORMBRICKS_SOURCE_COMMIT="<chart publication source commit>"
-git clone --depth 1 --filter=blob:none https://github.com/formbricks/formbricks.git formbricks-preflight
+git clone --depth 1 --filter=blob:none https://github.com/archivv-nptel/fmgmake.git formbricks-preflight
 git -C formbricks-preflight fetch --depth 1 origin "$FORMBRICKS_SOURCE_COMMIT"
 git -C formbricks-preflight checkout --detach FETCH_HEAD
 bash formbricks-preflight/charts/formbricks/scripts/preflight-envoy-crds.sh --context my-cluster
@@ -107,7 +107,7 @@ A shared controller needs a compatible GatewayClass whose `controllerName` belon
 whose proxy settings and Redis rate-limit backend support the Formbricks routes and policies. Configure
 `envoy.formbricks.ingress` or your ingress/load balancer to send public traffic through Envoy. Other Gateway
 API implementations do not reconcile Envoy-specific `SecurityPolicy`, `HTTPRouteFilter`, or `EnvoyProxy`
-resources. See the [chart ownership guide](https://github.com/formbricks/formbricks/blob/main/charts/formbricks/README.md#envoy-crd-ownership)
+resources. See the [chart ownership guide](https://github.com/archivv-nptel/fmgmake/blob/main/charts/formbricks/README.md#envoy-crd-ownership)
 for the installation matrix and the [rate-limiting guide](/self-hosting/configuration/rate-limiting) for
 route coverage.
 

@@ -76,8 +76,10 @@ import { FeedbackSourceTypeSelector } from "./feedback-source-type-selector";
 import { FormbricksQuestionList } from "./formbricks-question-list";
 import { ImportModeField } from "./import-mode-field";
 
-const API_INGESTION_DOCS_URL = "https://formbricks.com/docs/unify-feedback/feedback-sources";
-const FEEDBACK_RECORD_MCP_DOCS_URL = "https://formbricks.com/docs/platform/mcp/overview";
+const API_INGESTION_DOCS_URL =
+  "https://github.com/archivv-nptel/fmgmake/blob/main/docs/unify-feedback/feedback-sources.mdx";
+const FEEDBACK_RECORD_MCP_DOCS_URL =
+  "https://github.com/archivv-nptel/fmgmake/blob/main/docs/platform/mcp/overview.mdx";
 
 interface CreateFeedbackSourceModalProps {
   open: boolean;

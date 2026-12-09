@@ -1,8 +1,8 @@
-<div id="top"></div>
+# FmgMake
 
 ## Standalone snapshot
 
-This standalone copy preserves Formbricks' upstream attribution and licenses. It was adapted on
+FmgMake is a standalone survey platform fork that preserves Formbricks' upstream attribution and licenses. It was adapted on
 2026-11-26 from upstream commit `1104f2c6a8ebf706e27ae5aa69ceca1884d6d95d` with local Docker build
 instructions and GitHub Actions settings for this repository.
 
@@ -14,58 +14,15 @@ cd fmgmake
 See [STANDALONE.md](STANDALONE.md) for the pinned toolchain, local development and Docker setup,
 environment variables, and workflow changes.
 
-<p align="center">Help us grow and star us on Github! ⭐️</p>
-
-<p align="center">
-
-<a href="https://formbricks.com">
-
-<img width="120" alt="Open Source Privacy First Experience Management Solution Qualtrics Alternative Logo" src="https://github.com/formbricks/formbricks/assets/72809645/0086704f-bee7-4d38-9cc8-fa42ee59e004">
-
-</a>
-
-<h3 align="center">Formbricks</h3>
-
-<p align="center">
-The Open Source Qualtrics Alternative
-<br />
-<a href="https://formbricks.com/">Website</a>
-</p>
-</p>
-
-<p align="center">
-<a href="https://github.com/formbricks/formbricks/blob/main/LICENSE"><img src="https://img.shields.io/badge/License-AGPL-purple" alt="License"></a> <a href="https://github.com/formbricks/formbricks/stargazers"><img src="https://img.shields.io/github/stars/formbricks/formbricks?logo=github" alt="Github Stars"></a>
-<a href="https://insights.linuxfoundation.org/project/formbricks"><img src="https://insights.linuxfoundation.org/api/badge/health-score?project=formbricks"></a>
-<a href="https://news.ycombinator.com/item?id=32303986"><img src="https://img.shields.io/badge/Hacker%20News-122-%23FF6600" alt="Hacker News"></a>
-<a href="https://www.producthunt.com/products/formbricks"><img src="https://img.shields.io/badge/Product%20Hunt-455-orange?logo=producthunt&logoColor=%23fff" alt="Product Hunt"></a>
-<a href="https://github.blog/2023-04-12-github-accelerator-our-first-cohort-and-whats-next/"><img src="https://img.shields.io/badge/2023-blue?logo=github&label=Github%20Accelerator" alt="Github Accelerator"></a>
-<a href="https://github.com/formbricks/formbricks/issues?q=is:issue+is:open+label:%22%F0%9F%99%8B%F0%9F%8F%BB%E2%80%8D%E2%99%82%EF%B8%8Fhelp+wanted%22"><img src="https://img.shields.io/badge/Help%20Wanted-Contribute-blue"></a>
-</p>
-
-<br/>
-
-<div style="background-color:#f8fafc; border-radius:5px;">
-<p align="center">
-<i>Trusted by</i><br/>
-  <img width="867" alt="clients-hi-res" src="https://github.com/formbricks/formbricks/assets/72809645/924d3693-f66a-4063-bb31-6e5789a8175a">
-</p>
-</div>
-
-<p align="center">
-<a href="https://trendshift.io/repositories/2570" target="_blank"><img src="https://trendshift.io/api/badge/repositories/2570" alt="Trendshift Badge for formbricks/formbricks" style="width: 250px; height: 55px;" width="250" height="55"/></a>
-</p>
-
-## ✨ About Formbricks
+## About FmgMake
 
 <img width="1527" alt="formbricks-sneak" src="https://github-production-user-asset-6210df.s3.amazonaws.com/675065/249441967-ccb89ea3-82b4-4bf2-8d2c-528721ec313b.png">
 
-Formbricks provides a free and open source surveying platform. Gather feedback at every point in the user journey with beautiful in-app, website, link and email surveys. Build on top of Formbricks or leverage prebuilt data analysis capabilities.
-
-**Try it out in the cloud at [formbricks.com](https://app.formbricks.com/auth/signup)**
+FmgMake provides a free and open source surveying platform. Gather feedback at every point in the user journey with beautiful in-app, website, link and email surveys. Build on top of Formbricks or leverage prebuilt data analysis capabilities.
 
 ## 💪 Mission: Empower your team, craft an irresistible experience.
 
-Formbricks is both a free and open source survey platform - and a privacy-first experience management platform. Use in-app, website, link and email surveys to gather user and customer insights at every point of their journey. Leverage Formbricks Insight Platform or build your own. Life's too short for mediocre UX.
+FmgMake is both a free and open source survey platform - and a privacy-first experience management platform. Use in-app, website, link and email surveys to gather user and customer insights at every point of their journey. Use the optional analytics integrations or build your own. Life's too short for mediocre UX.
 
 ### Table of Contents
 
@@ -73,9 +30,7 @@ Formbricks is both a free and open source survey platform - and a privacy-first 
 
 - [Getting Started](#getting-started)
 
-- [Cloud Version](#cloud-version)
-
-- [Self-hosted Version](#self-hosted-version)
+- [Self-hosting FmgMake](#self-hosting-fmgmake)
 
 - [Development](#development)
 
@@ -101,7 +56,7 @@ Formbricks is both a free and open source survey platform - and a privacy-first 
 
 - 👨‍👩‍👦 Invite your organization members to **collaborate** on your surveys.
 
-- 🔌 Integrate Formbricks with **Slack, Notion, Zapier, n8n and more**.
+- 🔌 Integrate FmgMake with **Slack, Notion, Zapier, n8n and more**.
 
 - 🔒 All **open source**, transparent and self-hostable.
 
@@ -125,25 +80,11 @@ Formbricks is both a free and open source survey platform - and a privacy-first 
 
 <a id="getting-started"></a>
 
-## 🚀 Getting started
+## Getting started
 
-We've got several options depending on your need to help you quickly get started with Formbricks.
+### Self-hosting FmgMake
 
-<a id="cloud-version"></a>
-
-### ☁️ Cloud Version
-
-Formbricks has a hosted cloud offering with a generous free plan to get you up and running as quickly as possible. To get started, please visit [formbricks.com](https://app.formbricks.com/auth/signup).
-
-<a id="self-hosted-version"></a>
-
-### 🐳 Self-hosting Formbricks
-
-Formbricks is available Open-Source under AGPLv3 license. You can host Formbricks on your own servers using Docker without a subscription.
-
-#### Docker
-
-To get started with self-hosting with Docker, take a look at our [self-hosting docs](https://formbricks.com/docs/self-hosting/deployment).
+Build the application and Cube locally from this checkout. The [Docker guide](docs/self-hosting/setup/docker.mdx) covers production Compose, required settings, and optional Hub and taxonomy profiles. See the [dependency audit](DEPENDENCY_AUDIT.md) for registry, endpoint, and license details.
 
 <a id="development"></a>
 
@@ -151,13 +92,13 @@ To get started with self-hosting with Docker, take a look at our [self-hosting d
 
 ### Prerequisites
 
-Here is what you need to be able to run Formbricks:
+Here is what you need to run FmgMake:
 
 - [Node.js](https://nodejs.org/en) - use the version range in [`package.json`](./package.json) or the pinned version in [`.nvmrc`](./.nvmrc)
 
 - [Pnpm](https://pnpm.io/)
 
-- [Docker](https://www.docker.com/) - to run the local development stack, including PostgreSQL, SpiceDB, MailHog, Valkey, RustFS, Hub and Cube services
+- [Docker](https://www.docker.com/) - to run the local development stack, including PostgreSQL, SpiceDB, MailHog, Valkey, RustFS and Cube. Hub and taxonomy are optional
 
 ### Local Setup
 
@@ -181,7 +122,7 @@ Here is what you need to be able to run Formbricks:
 
 ## ✍️ Contribution
 
-We are very happy if you are interested in contributing to Formbricks 🤗
+We are very happy if you are interested in contributing to FmgMake 🤗
 
 Here are a few options:
 
@@ -229,11 +170,11 @@ We take security very seriously. If you come across any security vulnerabilities
 
 ### The AGPL Formbricks Core
 
-The Formbricks core application is licensed under the [AGPLv3 Open Source License](https://github.com/formbricks/formbricks/blob/main/LICENSE). The core application is fully functional and includes everything you need to design & run link surveys, website surveys and in-app surveys. You can use the software for free for personal and commercial use. You're also allowed to create and distribute modified versions as long as you document the changes you make incl. date. The AGPL license requires you to publish your modified version under the AGPLv3 license as well.
+The Formbricks core application is licensed under the [AGPLv3 Open Source License](./LICENSE). The core application is fully functional and includes everything you need to design & run link surveys, website surveys and in-app surveys. You can use the software for free for personal and commercial use. You're also allowed to create and distribute modified versions as long as you document the changes you make incl. date. The AGPL license requires you to publish your modified version under the AGPLv3 license as well.
 
 ### The Enterprise Edition
 
-Additional to the AGPL licensed Formbricks core, this repository contains code licensed under an Enterprise license. The [code](https://github.com/formbricks/formbricks/tree/main/apps/web/modules/ee) and [license](https://github.com/formbricks/formbricks/blob/main/apps/web/modules/ee/LICENSE) for the enterprise functionality can be found in the `/apps/web/modules/ee` folder of this repository. This additional functionality is not part of the AGPLv3 licensed Formbricks core and is designed to meet the needs of larger teams and enterprises. This advanced functionality is already included in the Docker images, but you need an [Enterprise License Key](https://formbricks.com/docs/self-hosting/enterprise) to unlock it.
+Additional to the AGPL licensed Formbricks core, this repository contains code licensed under an Enterprise license. The [code](./apps/web/modules/ee) and [license](./apps/web/modules/ee/LICENSE) for the enterprise functionality can be found in the `/apps/web/modules/ee` folder of this repository. This additional functionality is not part of the AGPLv3 licensed Formbricks core and is designed to meet the needs of larger teams and enterprises. This advanced functionality is already included in the Docker images, but you need an [Enterprise License Key](https://formbricks.com/docs/self-hosting/enterprise) to unlock it.
 
 ### White-Labeling Formbricks and Other Licensing Needs
 

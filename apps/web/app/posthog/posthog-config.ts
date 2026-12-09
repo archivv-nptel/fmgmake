@@ -1,6 +1,7 @@
 import type { PostHogConfig } from "posthog-js";
 import { maskWebhookNetworkRequests } from "./mask-webhook-network-requests";
 
+// The authenticated layout supplies an explicit NEXT_PUBLIC_POSTHOG_API_KEY before initializing PostHog.
 // Respondent answers, emails and contact data are rendered across the app, so nothing the user sees
 // may leave the browser: recordings mask every text node and input, autocapture drops element
 // text and attribute values (posthog-js masks inputs by default, but not rendered text).

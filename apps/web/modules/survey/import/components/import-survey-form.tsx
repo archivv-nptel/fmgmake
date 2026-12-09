@@ -31,7 +31,8 @@ const IMPORT_STAGES: readonly TSurveyImportStage[] = ["reading", "ai", "assembli
  * Where the "Very large survey?" hint points: the import docs' section on importing through MCP with an
  * AI assistant, which says when a document is too large and links on to connecting the assistant.
  */
-const MCP_DOCS_URL = "https://formbricks.com/docs/surveys/import-export/overview#very-large-surveys";
+const MCP_DOCS_URL =
+  "https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/import-export/overview.mdx#very-large-surveys";
 
 type ImportSurveyFormProps = {
   workspaceId: string;

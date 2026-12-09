@@ -33,50 +33,24 @@ Docker and Docker Compose are usually included in tools like Docker Desktop and 
 - Use this manual Docker Compose guide for local installs, custom servers, or custom reverse-proxy setups.
 - For a pre-provisioned SpiceDB database, complete [External PostgreSQL for SpiceDB](#external-postgresql-for-spicedb)
   before validating or starting this stack.
-- Use the [one-click setup script](/self-hosting/setup/one-click) for Debian 12/13 or Ubuntu servers where you want
-  Traefik, HTTPS certificates, and optional RustFS automation.
+- The [upstream one-click setup script](/self-hosting/setup/one-click) installs upstream releases. Use the checkout below to build FmgMake.
 - Use the [migration guide](/self-hosting/advanced/migration#v5) before updating an existing Formbricks 4.x
   install or an older v5 compose file.
 
-<Info>
-  Starting with Formbricks v5, the production Docker Compose stack includes Formbricks Hub and Cube as part of
-  the baseline. Keep `HUB_API_URL` at its internal default unless Hub runs elsewhere.
-</Info>
-
 ## Start
 
-1. **Create a New Directory for Formbricks**
+1. **Clone the FmgMake checkout**
 
-   Open a terminal and run the following commands to create and enter a new directory for Formbricks:
-
-   ```bash
-   mkdir formbricks-quickstart && cd formbricks-quickstart
-   ```
-
-1. **Download the Docker Files**
-
-   Get the Docker Compose file, AuthZed database bootstrap helper, and Cube configuration shipped with the
-   baseline stack:
+   The Compose file needs the application source and the Cube Dockerfile as build contexts.
 
    ```bash
-   mkdir -p cube/schema
-   curl -fsSL \
-     -o docker-compose.yml \
-     https://raw.githubusercontent.com/formbricks/formbricks/stable/docker/docker-compose.yml
-   curl -fsSL \
-     -o authzed-postgres-bootstrap.sh \
-     https://raw.githubusercontent.com/formbricks/formbricks/stable/docker/authzed-postgres-bootstrap.sh
-   chmod 700 authzed-postgres-bootstrap.sh
-   curl -fsSL \
-     -o cube/cube.js \
-     https://raw.githubusercontent.com/formbricks/formbricks/stable/docker/cube/cube.js
-   curl -fsSL \
-     -o cube/schema/FeedbackRecords.js \
-     https://raw.githubusercontent.com/formbricks/formbricks/stable/docker/cube/schema/FeedbackRecords.js
+   git clone https://github.com/archivv-nptel/fmgmake.git
+   cd fmgmake/docker
    ```
 
-   External SpiceDB PostgreSQL does not use the downloaded bootstrap helper; select its override below before
-   starting the stack.
+   Hub is optional. For Hub-backed analytics, set `HUB_IMAGE` to a full image reference, set
+   `HUB_API_URL=http://hub:8080` and a matching `HUB_API_KEY`, then use `COMPOSE_PROFILES=hub`.
+   For taxonomy, set `TAXONOMY_IMAGE` and use the `taxonomy` profile, which also includes Hub.
 
 1. **Create the Environment File**
 
@@ -94,7 +68,6 @@ Docker and Docker Compose are usually included in tools like Docker Desktop and 
    BETTER_AUTH_SECRET=$(openssl rand -hex 32)
    ENCRYPTION_KEY=$(openssl rand -hex 32)
    CRON_SECRET=$(openssl rand -hex 32)
-   HUB_API_KEY=$(openssl rand -hex 32)
    CUBEJS_API_SECRET=$(openssl rand -hex 32)
    CUBEJS_JWT_ISSUER=formbricks-web
    CUBEJS_JWT_AUDIENCE=formbricks-cube
@@ -126,10 +99,10 @@ Docker and Docker Compose are usually included in tools like Docker Desktop and 
 1. **Start the Docker Setup**
 
    Now, you're ready to run Formbricks with Docker. Use the command below to start Formbricks together with
-   PostgreSQL, Redis, the Formbricks Hub API and worker, Cube, and SpiceDB.
+   PostgreSQL, Valkey, Cube, and SpiceDB. The Hub API and worker start only with an enabled profile.
 
    ```bash
-   docker compose up -d
+   docker compose up --build -d
    ```
 
    The `-d` flag runs the containers in the background, so they keep running even after you close the terminal.
@@ -141,8 +114,8 @@ Docker and Docker Compose are usually included in tools like Docker Desktop and 
    ```bash
    docker compose ps -a
    curl -fsS http://localhost:3000/health
-   docker compose logs --tail=100 formbricks-migrate hub-migrate spicedb-migrate
-   docker compose logs --tail=100 formbricks hub hub-worker cube spicedb
+   docker compose logs --tail=100 formbricks-migrate spicedb-migrate
+   docker compose logs --tail=100 formbricks cube spicedb
    ```
 
    `formbricks-migrate`, `hub-migrate`, and `spicedb-migrate` should complete successfully; bundled mode also
@@ -256,7 +229,7 @@ networks:
     enable_ipv6: true
 ```
 
-Then recreate the network with `docker compose down` and `docker compose up -d`. The
+Then recreate the network with `docker compose down` and `docker compose up --build -d`. The
 [one-click setup](/self-hosting/setup/one-click#ipv6-visitors) adds this for you. A reverse proxy that runs on the
 host itself and forwards to `127.0.0.1:3000` does not need it.
 
@@ -320,7 +293,7 @@ Common checks:
   ports:
     - "6379:6379"
   ```
-  lines from the `redis:` service, then run `docker compose up -d`. The app reaches Valkey over the internal
+  lines from the `redis:` service, then run `docker compose up --build -d`. The app reaches Valkey over the internal
   compose network, so no other configuration change is needed. Only keep a publish if an external tool
   genuinely needs it, and then bind it to loopback (`127.0.0.1:6379:6379`) rather than all interfaces.
 
@@ -329,7 +302,7 @@ Common checks:
   have written — a forged session can remain valid afterward. After closing the port, set a new
   `BETTER_AUTH_SECRET` in your `.env`, then recreate the app container so it picks up the change:
   ```bash
-  docker compose up -d --force-recreate formbricks
+  docker compose up --build -d --force-recreate formbricks
   ```
   A plain `docker compose restart` keeps the container's original environment, so the rotated secret would not
   take effect. Recreating invalidates every session cookie, so all users must sign in again, while stored
@@ -348,7 +321,7 @@ Common checks:
 </Note>
 
 If you have any questions or require help, reach out on
-[**GitHub Discussions**](https://github.com/formbricks/formbricks/discussions).
+[**GitHub Discussions**](https://github.com/archivv-nptel/fmgmake/discussions).
 
 ## Verify the installation
 

@@ -45,7 +45,8 @@ export const ActionSettingsTab = ({
   currentSurveyId,
   onActionUpdated,
 }: Readonly<ActionSettingsTabProps>) => {
-  const actionDocsHref = "https://formbricks.com/docs/surveys/website-app-surveys/actions";
+  const actionDocsHref =
+    "https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/website-app-surveys/actions.mdx";
   const { createdAt: _createdAt, updatedAt: _updatedAt, id: _id, ...restActionClass } = actionClass;
   const router = useRouter();
   const [openDeleteDialog, setOpenDeleteDialog] = useState(false);

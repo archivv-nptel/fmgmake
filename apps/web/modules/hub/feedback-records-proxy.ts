@@ -26,13 +26,13 @@ const HOP_BY_HOP_REQUEST_HEADERS = [
 ] as const;
 const HEADER_NAME_PATTERN = /^[!#$%&'*+\-.^_`|~0-9A-Za-z]+$/;
 
-const buildHubRequestUrl = (requestUrl: URL): URL | null => {
+const buildHubRequestUrl = (requestUrl: URL, baseUrl: string): URL | null => {
   const hubPathname = getFeedbackRecordsHubPathname(requestUrl.pathname);
   if (!hubPathname) {
     return null;
   }
 
-  const hubUrl = new URL(HUB_API_URL);
+  const hubUrl = new URL(baseUrl);
   hubUrl.pathname = hubPathname;
   hubUrl.search = requestUrl.search;
   hubUrl.hash = "";
@@ -44,7 +44,7 @@ const buildHubRequestUrl = (requestUrl: URL): URL | null => {
 // proxied route request (see proxyFeedbackRecordsRequest), and an explicit init forwards only what the
 // Hub hop needs. Paired with `fetch(url, init)`, it also keeps Next's patched fetch from rebuilding a
 // Request input around the body stream.
-const buildHubRequestInit = (request: Request, signal: AbortSignal): RequestInit => {
+const buildHubRequestInit = (request: Request, signal: AbortSignal, apiKey: string): RequestInit => {
   const headers = new Headers(request.headers);
   const connectionHeaders = (request.headers.get("connection") ?? "")
     .split(",")
@@ -60,7 +60,7 @@ const buildHubRequestInit = (request: Request, signal: AbortSignal): RequestInit
     headers.delete(header);
   }
 
-  headers.set("authorization", `Bearer ${HUB_API_KEY}`);
+  headers.set("authorization", `Bearer ${apiKey}`);
 
   return {
     method: request.method,
@@ -83,13 +83,13 @@ const buildHubRequestInit = (request: Request, signal: AbortSignal): RequestInit
 const buildAllowResponse = (): Response => new Response(null, { status: 200 });
 
 export const proxyFeedbackRecordsRequest = async (request: NextRequest): Promise<Response> => {
-  if (IS_PRODUCTION) {
+  if (IS_PRODUCTION || !HUB_API_URL || !HUB_API_KEY) {
     return new Response(null, { status: 404 });
   }
 
   const originalUrl = new URL(request.url);
   const requestId = request.headers.get("x-request-id") ?? "unknown";
-  const hubUrl = buildHubRequestUrl(originalUrl);
+  const hubUrl = buildHubRequestUrl(originalUrl, HUB_API_URL);
   if (!hubUrl) {
     return new Response("Unsupported FeedbackRecords proxy route", { status: 400 });
   }
@@ -125,7 +125,7 @@ export const proxyFeedbackRecordsRequest = async (request: NextRequest): Promise
     // the original only through a WeakRef, so a garbage collection mid-flight silently stops a client
     // disconnect from aborting the Hub call (nodejs/undici#4068). Next keeps `request` alive for the
     // whole handler, and with it the link to the connection.
-    return await fetch(hubUrl, buildHubRequestInit(hubBoundRequest, request.signal));
+    return await fetch(hubUrl, buildHubRequestInit(hubBoundRequest, request.signal, HUB_API_KEY));
   } catch (err) {
     // The caller hung up and the abort cancelled the Hub call: nothing failed upstream and nobody is
     // left to answer, so this is not logged as a proxy failure. 499 is the conventional "client closed

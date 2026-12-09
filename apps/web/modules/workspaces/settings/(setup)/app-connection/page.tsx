@@ -20,7 +20,7 @@ export const AppConnectionPage = async ({
   const t = await getTranslate();
   const { workspaceId } = await params;
   const workspaceIdMigrationUrl =
-    "https://formbricks.com/docs/surveys/website-app-surveys/workspace-id-migration";
+    "https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/website-app-surveys/workspace-id-migration.mdx";
 
   const { workspace, organization, session } = await getWorkspaceAuth(workspaceId);
   const showAIPrompt = session?.user.id

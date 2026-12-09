@@ -34,11 +34,11 @@ export const DynamicPopupTab = ({ surveyId }: DynamicPopupTabProps) => {
           },
           {
             title: t("workspace.surveys.share.dynamic_popup.code_no_code_triggers"),
-            href: "https://formbricks.com/docs/surveys/website-app-surveys/actions",
+            href: "https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/website-app-surveys/actions.mdx",
           },
           {
             title: t("workspace.surveys.share.dynamic_popup.recontact_options"),
-            href: "https://formbricks.com/docs/surveys/website-app-surveys/recontact",
+            href: "https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/website-app-surveys/recontact.mdx",
           },
         ]}
       />

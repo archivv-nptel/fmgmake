@@ -16,6 +16,7 @@ export const PostHogIdentify = ({ posthogKey, userId, email, name }: PostHogIden
   const lastIdentifiedUserId = useRef<string | null>(null);
 
   useEffect(() => {
+    if (!posthogKey.trim()) return;
     if (!posthog.__loaded) {
       posthog.init(posthogKey, getPostHogConfig(IS_DEVELOPMENT_BUILD));
     }

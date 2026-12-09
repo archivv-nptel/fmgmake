@@ -62,7 +62,8 @@ import {
 import { Textarea } from "@/modules/ui/components/textarea";
 import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "@/modules/ui/components/tooltip";
 
-const SET_VALUE_DOCS_URL = "https://formbricks.com/docs/surveys/general-features/set-value";
+const SET_VALUE_DOCS_URL =
+  "https://github.com/archivv-nptel/fmgmake/blob/main/docs/surveys/general-features/set-value.mdx";
 
 interface SetValueFormulaProps {
   readonly id: string;

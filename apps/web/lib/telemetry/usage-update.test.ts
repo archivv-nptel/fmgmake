@@ -42,8 +42,12 @@ vi.mock("@formbricks/logger", () => ({
     debug: vi.fn(),
   },
 }));
+const telemetry = vi.hoisted(() => ({ enabled: "1" as string | undefined }));
 vi.mock("@/lib/env", () => ({
   env: {
+    get FMGMAKE_TELEMETRY_ENABLED() {
+      return telemetry.enabled;
+    },
     SMTP_HOST: "smtp.example.com",
     S3_BUCKET_NAME: "my-bucket",
     PROMETHEUS_ENABLED: true,
@@ -85,6 +89,7 @@ const mockCacheService = {
 
 describe("sendTelemetryEvents", () => {
   beforeEach(() => {
+    telemetry.enabled = "1";
     vi.resetAllMocks();
     vi.useFakeTimers();
     // Set a fixed time far in the past to ensure we can always send telemetry
@@ -142,6 +147,15 @@ describe("sendTelemetryEvents", () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  test("skips usage reporting by default even when a license key is present", async () => {
+    telemetry.enabled = undefined;
+
+    await sendTelemetryEvents();
+
+    expect(getCacheService).not.toHaveBeenCalled();
+    expect(fetchMock).not.toHaveBeenCalled();
   });
 
   test("should send telemetry successfully when conditions are met", async () => {

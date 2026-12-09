@@ -58,7 +58,7 @@ export default async function UnifyFeedbackRecordsPage(
               },
               {
                 text: t("common.learn_more"),
-                href: "https://formbricks.com/docs/unify-feedback/overview",
+                href: "https://github.com/archivv-nptel/fmgmake/blob/main/docs/unify-feedback/overview.mdx",
               },
             ]}
           />

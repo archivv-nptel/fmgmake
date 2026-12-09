@@ -2,8 +2,8 @@
 # Run from the repository root: docker compose -f docker-compose.local.yml up --build -d
 # Set secrets in the ignored root .env (start from .env.example). Use URL-safe passwords,
 # or set POSTGRES_PASSWORD_URL_ENCODED to the percent-encoded POSTGRES_PASSWORD.
-# Hub is a separate project whose source is not in this snapshot: provision it separately
-# and set HUB_API_URL to a URL reachable from containers plus its matching HUB_API_KEY.
+# Hub is a separate project and can be provisioned independently.
+# For Hub-backed features, set HUB_API_URL to a URL reachable from containers and set HUB_API_KEY.
 # Optional SMTP, storage, OAuth/SSO, and telemetry settings pass through the root .env.
 
 x-app: &app
@@ -13,6 +13,7 @@ x-app: &app
     context: .
     dockerfile: apps/web/Dockerfile
     args:
+      NEXT_PUBLIC_POSTHOG_API_KEY: ${NEXT_PUBLIC_POSTHOG_API_KEY:-}
       NODE_OPTIONS: ${DOCKER_BUILD_NODE_OPTIONS:---max-old-space-size=8192}
   env_file:
     - path: .env
@@ -30,8 +31,9 @@ x-app: &app
     CUBEJS_API_SECRET: ${CUBEJS_API_SECRET:?Set CUBEJS_API_SECRET in .env}
     CUBEJS_JWT_ISSUER: ${CUBEJS_JWT_ISSUER:-formbricks-web}
     CUBEJS_JWT_AUDIENCE: ${CUBEJS_JWT_AUDIENCE:-formbricks-cube}
-    HUB_API_URL: ${HUB_API_URL:?Set the URL of your separately provisioned Hub}
-    HUB_API_KEY: ${HUB_API_KEY:?Set the API key of your separately provisioned Hub}
+    HUB_API_URL: ${HUB_API_URL:-}
+    HUB_API_KEY: ${HUB_API_KEY:-}
+    NEXT_PUBLIC_POSTHOG_API_KEY: ${NEXT_PUBLIC_POSTHOG_API_KEY:-}
     AUTHZED_ENABLED: "true"
     AUTHZED_ENDPOINT: spicedb:50051
     AUTHZED_TOKEN: ${AUTHZED_TOKEN:?Set AUTHZED_TOKEN in .env}

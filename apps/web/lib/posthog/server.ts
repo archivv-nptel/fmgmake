@@ -48,17 +48,19 @@ function createPostHogClient(options: {
 }
 
 /** Low-volume product events (e.g. `workspace_created`). Flushes immediately - safe delivery over batching. */
-export const posthogServerClient: PostHog | null =
-  globalForPostHog.posthogServerClient ?? createPostHogClient({ flushAt: 1, flushInterval: 0 });
+export const posthogServerClient: PostHog | null = POSTHOG_KEY
+  ? (globalForPostHog.posthogServerClient ?? createPostHogClient({ flushAt: 1, flushInterval: 0 }))
+  : null;
 
 /** High-volume AI/MCP tracing events. Batches to avoid one HTTP request per generation/tool call. */
-export const posthogTracingClient: PostHog | null =
-  globalForPostHog.posthogTracingClient ??
-  createPostHogClient({
-    flushAt: TRACING_FLUSH_AT,
-    flushInterval: TRACING_FLUSH_INTERVAL_MS,
-    before_send: stripAiError,
-  });
+export const posthogTracingClient: PostHog | null = POSTHOG_KEY
+  ? (globalForPostHog.posthogTracingClient ??
+    createPostHogClient({
+      flushAt: TRACING_FLUSH_AT,
+      flushInterval: TRACING_FLUSH_INTERVAL_MS,
+      before_send: stripAiError,
+    }))
+  : null;
 
 if (!IS_PRODUCTION) {
   if (posthogServerClient) globalForPostHog.posthogServerClient = posthogServerClient;

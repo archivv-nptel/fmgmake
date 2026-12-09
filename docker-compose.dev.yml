@@ -11,7 +11,7 @@
 # creation under create_host_path: false and take the whole db:up chain down with it, for someone
 # who never touched enrichment; a live one would silently bind a personal or production key into
 # both containers and activate it. HUB_ also matches the other Hub knobs here (HUB_API_KEY,
-# HUB_DATABASE_URL, HUB_IMAGE_TAG); only the in-container name stays standard, which is what the
+# HUB_DATABASE_URL, HUB_IMAGE); only the in-container name stays standard, which is what the
 # Hub actually reads.
 #
 # The /dev/null default keeps the mount spec valid when the variable is unset — nothing reads the
@@ -202,6 +202,7 @@ services:
 
   # Create Hub's dedicated dev database before migrations run. Idempotent; runs on every compose up.
   hub-db-create:
+    profiles: ["hub", "taxonomy"]
     image: pgvector/pgvector:pg18
     restart: "no"
     entrypoint: ["sh", "-c"]
@@ -215,12 +216,10 @@ services:
       postgres:
         condition: service_healthy
 
-  # Run Hub DB migrations (goose + river) before the API starts. Idempotent; runs on every compose up.
-  # Hub image pinned via HUB_IMAGE_TAG so docker does not silently reuse a stale :latest cache.
-  # Keep hub, hub-migrate, and any future hub-worker on the same tag — they share one image and
-  # drift breaks migrations or job processing.
+  # Optional Hub sidecars. Set HUB_IMAGE to a full image reference and enable the hub profile.
   hub-migrate:
-    image: ghcr.io/formbricks/hub:${HUB_IMAGE_TAG:-0.14.3}
+    profiles: ["hub", "taxonomy"]
+    image: ${HUB_IMAGE:-}
     restart: "no"
     entrypoint: ["sh", "-c"]
     command:
@@ -233,9 +232,10 @@ services:
       hub-db-create:
         condition: service_completed_successfully
 
-  # Formbricks Hub API (ghcr.io/formbricks/hub). Uses a dedicated local Hub database by default.
+  # Optional upstream Hub API. Uses a dedicated local Hub database by default.
   hub:
-    image: ghcr.io/formbricks/hub:${HUB_IMAGE_TAG:-0.14.3}
+    profiles: ["hub", "taxonomy"]
+    image: ${HUB_IMAGE:-}
     depends_on:
       hub-migrate:
         condition: service_completed_successfully
@@ -299,7 +299,8 @@ services:
 
   # Hub worker processes async jobs enqueued by the API, including embeddings.
   hub-worker:
-    image: ghcr.io/formbricks/hub:${HUB_IMAGE_TAG:-0.14.3}
+    profiles: ["hub", "taxonomy"]
+    image: ${HUB_IMAGE:-}
     depends_on:
       hub-migrate:
         condition: service_completed_successfully
@@ -312,9 +313,10 @@ services:
     environment:
       <<: *hub-runtime-environment
 
+  # Set TAXONOMY_IMAGE to a full image reference before enabling the taxonomy profile.
   # Optional AI taxonomy beta service. Enable with COMPOSE_PROFILES=taxonomy.
   taxonomy:
-    image: ghcr.io/formbricks/taxonomy${TAXONOMY_IMAGE_REF:-:latest}
+    image: ${TAXONOMY_IMAGE:-}
     profiles: ["taxonomy"]
     depends_on:
       hub:
@@ -411,8 +413,6 @@ services:
     depends_on:
       postgres:
         condition: service_healthy
-      hub-migrate:
-        condition: service_completed_successfully
     ports:
       - 4000:4000
       - 4001:4001 # Cube Playground UI (dev only)

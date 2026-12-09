@@ -161,8 +161,8 @@ deployment:
 
   # Application container image
   image:
-    repository: "ghcr.io/formbricks/formbricks"
-    tag: "" # Defaults to appVersion if not set
+    repository: "ghcr.io/archivv-nptel/fmgmake"
+    tag: "latest"
     digest: "" # If set, digest takes precedence over the tag
     pullPolicy: IfNotPresent
 
@@ -1107,8 +1107,8 @@ cube:
   # Formbricks' distroless Cube build (docker/cube-image), without a shell or Cube Store. Pointing
   # repository and tag back at an upstream "cubejs/cube" release is supported.
   image:
-    repository: "ghcr.io/formbricks/cube"
-    tag: "1.8.25-1"
+    repository: "ghcr.io/archivv-nptel/fmgmake-cube"
+    tag: "latest"
     digest: ""
     pullPolicy: IfNotPresent
 
