@@ -17,7 +17,8 @@ import {
   sha256Hex,
 } from "../../../../../../../../core/conditional/conditional_branching_hidden_fields_schema";
 import { ConditionalBranchingHiddenFieldsService } from "../../../../../../../../core/conditional/conditional_branching_hidden_fields_service";
-import { GET, POST, setConditionalServiceForTesting } from "../route";
+import { setConditionalServiceForTesting } from "../handlers";
+import { GET, POST } from "../route";
 
 vi.mock("@/lib/authzed", () => ({
   isAuthzedEnabled: () => true,
