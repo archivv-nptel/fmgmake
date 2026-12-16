@@ -14,7 +14,7 @@ import {
   OWN19_PROVIDER_UNAVAILABLE_CODE,
   sha256Hex,
 } from "../../../../../../../../core/in-app/in_app_behavioral_micro_surveys_schema";
-import { createF02RouteHandlers } from "../route";
+import { createF02RouteHandlers } from "../handlers";
 
 vi.unmock("crypto");
 vi.unmock("node:crypto");
