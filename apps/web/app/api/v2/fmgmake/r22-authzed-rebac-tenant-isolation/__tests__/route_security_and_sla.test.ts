@@ -10,11 +10,10 @@ import {
 } from "../../../../../../../../auth/rebac/r22_authzed_rebac_tenant_isolation_schema";
 import { AuthzedRebacTenantIsolationService } from "../../../../../../../../auth/rebac/r22_authzed_rebac_tenant_isolation_service";
 import {
-  GET,
-  POST,
   resetAuthzedRebacIsolationServiceForTests,
   setAuthzedRebacIsolationServiceForTests,
-} from "../route";
+} from "../handlers";
+import { GET, POST } from "../route";
 
 vi.mock("@/lib/authzed", () => ({
   checkAuthzedHealth: vi.fn(async () => ({
