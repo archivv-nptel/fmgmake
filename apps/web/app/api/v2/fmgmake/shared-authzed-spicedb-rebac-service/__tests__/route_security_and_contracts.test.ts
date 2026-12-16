@@ -24,7 +24,8 @@ import {
   validateOpenMlsNoDowngrade,
 } from "../../../../../../../../core/shared/shared_authzed_spicedb_rebac_service_schema";
 import { createSharedAuthzedRebacService } from "../../../../../../../../core/shared/shared_authzed_spicedb_rebac_service_service";
-import { GET, OPTIONS, POST, createF01RouteHandlers } from "../route";
+import { createF01RouteHandlers } from "../handlers";
+import { GET, OPTIONS, POST } from "../route";
 
 vi.unmock("crypto");
 vi.unmock("node:crypto");
