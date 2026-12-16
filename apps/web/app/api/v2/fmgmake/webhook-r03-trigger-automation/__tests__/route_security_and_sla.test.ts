@@ -11,11 +11,10 @@ import {
 } from "../../../../../../../../core/webhook/webhook_r03_trigger_automation_schema";
 import { WebhookR03TriggerAutomationService } from "../../../../../../../../core/webhook/webhook_r03_trigger_automation_service";
 import {
-  GET,
-  POST,
   resetWebhookR03AutomationServiceForTests,
   setWebhookR03AutomationServiceForTests,
-} from "../route";
+} from "../handlers";
+import { GET, POST } from "../route";
 
 vi.mock("@/lib/authzed", () => ({
   checkAuthzedHealth: vi.fn(async () => ({
