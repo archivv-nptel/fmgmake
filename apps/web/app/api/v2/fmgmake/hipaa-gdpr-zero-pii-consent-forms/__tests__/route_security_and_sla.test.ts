@@ -9,12 +9,8 @@ import {
   F07_FALLBACK_BUDGET_MS,
 } from "../../../../../../../../core/hipaa-gdpr/hipaa_gdpr_zero_pii_consent_forms_schema";
 import { HipaaGdprZeroPiiConsentFormsService } from "../../../../../../../../core/hipaa-gdpr/hipaa_gdpr_zero_pii_consent_forms_service";
-import {
-  GET,
-  POST,
-  resetHipaaGdprConsentServiceForTests,
-  setHipaaGdprConsentServiceForTests,
-} from "../route";
+import { resetHipaaGdprConsentServiceForTests, setHipaaGdprConsentServiceForTests } from "../handlers";
+import { GET, POST } from "../route";
 
 vi.mock("@/lib/authzed", () => ({
   checkAuthzedHealth: vi.fn(async () => ({
