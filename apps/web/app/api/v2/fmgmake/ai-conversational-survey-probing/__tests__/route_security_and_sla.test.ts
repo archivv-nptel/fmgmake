@@ -11,7 +11,8 @@ import {
   decodeWsBinaryFrame,
 } from "../../../../../../../../core/ai/ai_conversational_survey_probing_schema";
 import { AiConversationalSurveyProbingService } from "../../../../../../../../core/ai/ai_conversational_survey_probing_service";
-import { GET, POST, setProbingServiceForTesting } from "../route";
+import { setProbingServiceForTesting } from "../handlers";
+import { GET, POST } from "../route";
 
 vi.mock("@/lib/authzed", () => ({
   isAuthzedEnabled: () => true,
