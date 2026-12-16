@@ -9,7 +9,8 @@ import {
   OWN19_CONTRACT_ID,
 } from "../../../../../../../../core/real-time/real_time_sentiment_theme_clustering_schema";
 import { RealTimeSentimentThemeClusteringService } from "../../../../../../../../core/real-time/real_time_sentiment_theme_clustering_service";
-import { GET, POST, setSentimentServiceForTesting } from "../route";
+import { setSentimentServiceForTesting } from "../handlers";
+import { GET, POST } from "../route";
 
 vi.mock("@/lib/authzed", () => ({
   isAuthzedEnabled: () => true,
