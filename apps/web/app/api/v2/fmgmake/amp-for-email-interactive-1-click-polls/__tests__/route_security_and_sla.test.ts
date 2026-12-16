@@ -14,7 +14,8 @@ import {
   setBit,
 } from "../../../../../../../../core/amp-for-email/amp_for_email_interactive_1_click_polls_schema";
 import { AmpForEmailInteractivePollsService } from "../../../../../../../../core/amp-for-email/amp_for_email_interactive_1_click_polls_service";
-import { GET, POST, setAmpPollServiceForTesting } from "../route";
+import { setAmpPollServiceForTesting } from "../handlers";
+import { GET, POST } from "../route";
 
 vi.mock("@/lib/authzed", () => ({
   isAuthzedEnabled: () => true,
