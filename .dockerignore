@@ -26,6 +26,7 @@
 # Workspaces
 !apps
 !packages
+!enterprise
 !docker/package.json
 
 # Dependencies and build output
