@@ -11,6 +11,9 @@ pdb:
   enabled: false
 # Leave CPU headroom for the replacement web Pod during a one-node RollingUpdate.
 deployment:
+  image:
+    repository: ghcr.io/formbricks/formbricks
+    tag: latest
   resources:
     requests:
       cpu: 100m
