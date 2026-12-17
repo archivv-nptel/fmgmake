@@ -129,11 +129,11 @@ export async function handleGet(request: Request): Promise<Response> {
     const overview = await activeService.getRegistryOverview(actor, targetTenantId);
     return jsonResponse(
       {
+        ...overview,
         featureId: FEATURE_ID,
         contractTier: CONTRACT_TIER,
         cloudEventType: CLOUDEVENT_TYPE,
         storageModel: STORAGE_MODEL,
-        ...overview,
       },
       200,
       {
