@@ -1,0 +1,9 @@
+# Code ownership for sensitive CI, policy, security, and verification paths
+/.github/workflows/ @archivv-nptel
+/scripts/ci/ @archivv-nptel
+/ci/ @archivv-nptel
+/docs/engineering/ @archivv-nptel
+/apps/web/modules/api/v2/fmgmake-auth.ts @archivv-nptel
+/CODEOWNERS @archivv-nptel
+/AGENTS.md @archivv-nptel
+/CONTRIBUTING.md @archivv-nptel

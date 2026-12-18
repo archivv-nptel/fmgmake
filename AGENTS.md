@@ -89,3 +89,11 @@ No triage labels: the five roles map onto Linear workflow states. See `docs/agen
 ### Domain docs
 
 Single-context: `GLOSSARY.md` and `docs/adr/` at the repo root. See `docs/agents/domain.md`.
+
+## Mandatory Feature Implementation, Testing & Verification Standard
+
+Every human and AI contributor must follow the canonical guide in `docs/engineering/verification.md` (and review historical defects in `docs/engineering/incidents.md` and CI controls in `docs/engineering/controls.md`):
+
+- **4-Layer Vertical Completion:** Do not merge in-memory scaffolds as complete features. Production features require Prisma persistence, real cryptography (never FNV-1a for security seals/tokens), authenticated Next.js routes via `apps/web/modules/api/v2/fmgmake-auth.ts` (never trusting raw `x-tenant-id`/`x-actor-roles`/`x-actor-permissions` headers), and real UI/integration tests.
+- **Tracker Safety:** Never use `Closes #7` or `Closes #8` on master trackers; use `Part of #7` or `Part of #8`.
+- **Policy & Evidence Gate:** Keep PRs in draft until `.github/pull_request_template.md` is complete and `node scripts/ci/verify-pr-evidence.mjs` passes alongside `FmgMake Policy` and `FmgMake Verification Gate`.
