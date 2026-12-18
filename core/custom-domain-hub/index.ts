@@ -1,0 +1,30 @@
+export {
+  buildDnsRecords,
+  buildIsolatedCookieScope,
+  buildVerificationGuide,
+  buildVerificationToken,
+  createCustomDomainHubService,
+  CustomDomainHubError,
+  CustomDomainHubService,
+  DEFAULT_CNAME_TARGET,
+  fnv1aHex,
+  isValidHostname,
+  normalizeHostHeader,
+  normalizeHostname,
+} from "./service";
+
+export type {
+  BrandFormRoute,
+  BrandTheme,
+  BrandThemeInput,
+  CustomDomainHubErrorCode,
+  CustomDomainRecord,
+  DnsRecordSpec,
+  DomainLifecycleStatus,
+  RegisterDomainInput,
+  ResolvedHostRoute,
+  TlsCertificateStatus,
+  VerificationGuide,
+  VerifyDomainDnsInput,
+  VerifyDomainDnsResult,
+} from "./types";
