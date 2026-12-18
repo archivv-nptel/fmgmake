@@ -6,7 +6,6 @@ permissions:
   contents: read
   pull-requests: read
   actions: read
-  checks: write
 
 on:
   pull_request:
@@ -18,8 +17,7 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  # No `secrets:` on test and lint: neither workflow declares one, and both run PR-head code — see
-  # the note on api-v3-contract-tests below for why `inherit` is out.
+  # PR and merge-group jobs validate the merge tree with read-only permissions and no inherited secrets.
   test:
     name: Run Unit Tests
     uses: ./.github/workflows/test.yml
@@ -32,14 +30,6 @@ jobs:
     name: Run Typecheck
     uses: ./.github/workflows/typecheck.yml
 
-  # NOTE: there is deliberately no standalone "build the web app" job here. It used to run
-  # `pnpm build --filter=@formbricks/web...` in parallel with e2e-test, which builds the
-  # very same app, and cached the output into a key nothing downstream ever read. Sharing
-  # that build with e2e-test would require `needs: build`, which serializes two jobs that
-  # are currently concurrent and makes the critical path longer, not shorter. The compile
-  # signal is still covered twice: e2e-test builds the app, and docker-build-validation.yml
-  # builds it again in production config.
-
   helm-chart-validation:
     name: Validate Helm Chart
     uses: ./.github/workflows/helm-chart-validation.yml
@@ -49,12 +39,53 @@ jobs:
     uses: ./.github/workflows/coderabbit-config-validation.yml
 
   e2e-test:
-    if: github.repository == 'formbricks/formbricks'
-    name: Run E2E Tests
+    name: Community browser journeys
     uses: ./.github/workflows/e2e.yml
-    # The one secret e2e.yml declares, named rather than inherited — see api-v3-contract-tests below.
-    secrets:
-      ENTERPRISE_LICENSE_KEY: ${{ secrets.ENTERPRISE_LICENSE_KEY }}
+
+  integration:
+    name: Real services
+    uses: ./.github/workflows/integration-tests.yml
+
+  translations:
+    name: Translations
+    uses: ./.github/workflows/translation-check.yml
+
+  docker:
+    name: Candidate images
+    uses: ./.github/workflows/docker-build-validation.yml
+
+  security:
+    name: Security and dependencies
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Review new direct and transitive vulnerabilities
+        if: github.event_name == 'pull_request'
+        uses: actions/dependency-review-action@2031cfc080254a8a887f58cffee85186f0e49e48 # v4
+        with:
+          fail-on-severity: high
+          fail-on-scopes: runtime, development, unknown
+      - uses: github/codeql-action/init@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          languages: javascript-typescript
+          build-mode: none
+          queries: security-extended
+      - uses: github/codeql-action/analyze@536ab0cf61cdc964bbc218ac93b5274e7c297b2c # v4
+        with:
+          upload: never
+          output: ${{ runner.temp }}/analysis
+      - name: Enforce high severity findings in changed files
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha }}
+        run: node scripts/quality/security.mjs "$RUNNER_TEMP/analysis" "${BASE:-HEAD^}"
 
   validate-authzed-schema:
     name: Validate AuthZed Schema
@@ -74,50 +105,39 @@ jobs:
       - name: Validate schema assertions
         run: bash authzed/validate.sh
 
-  # No `paths:` filter, deliberately: `required` below fails on a skipped job, and a required check
-  # that never reports would keep every PR out of the merge queue. It runs concurrently with e2e-test,
-  # which is the gate's critical path, so it costs runner minutes rather than wall-clock.
   api-v3-contract-tests:
     name: Run API v3 Contract Tests
     uses: ./.github/workflows/api-v3-contract-tests.yml
-    # Named rather than `inherit`: this job builds and runs PR-head code, and the licence is the only
-    # secret it declares. Inheriting would hand it every other repository and organisation secret too.
-    secrets:
-      ENTERPRISE_LICENSE_KEY: ${{ secrets.ENTERPRISE_LICENSE_KEY }}
 
   required:
     name: PR Check Summary
+    if: always()
     needs:
       [
+        test,
         lint,
         typecheck,
-        test,
         helm-chart-validation,
         coderabbit-config-validation,
         e2e-test,
+        integration,
+        translations,
+        docker,
+        security,
         validate-authzed-schema,
         api-v3-contract-tests,
       ]
-    # `always()`, not `!cancelled()`: this is the required merge gate, and a skipped required job
-    # counts as passing. A run cancelled by hand must stay red; the red summary a newer push leaves on
-    # the superseded commit is only cosmetic, since the new commit carries its own.
-    if: always()
     runs-on: ubuntu-latest
+    timeout-minutes: 5
     permissions:
       contents: read
-      checks: write
-      statuses: write
     steps:
-      - name: Harden the runner (Audit all outbound calls)
+      - name: Harden the runner
         uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
         with:
           egress-policy: audit
-      - name: fail if conditional jobs failed
-        if: >-
-          contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') ||
-          needs.lint.result != 'success' || needs.typecheck.result != 'success' ||
-          needs.test.result != 'success' || needs.helm-chart-validation.result != 'success' ||
-          needs.coderabbit-config-validation.result != 'success' ||
-          needs.validate-authzed-schema.result != 'success' || needs.api-v3-contract-tests.result != 'success' ||
-          (github.repository == 'formbricks/formbricks' && needs.e2e-test.result != 'success')
-        run: exit 1
+      - name: Require every verification result
+        env:
+          RESULTS: ${{ toJSON(needs) }}
+        run: |
+          jq -e 'length == 12 and all(.[]; .result == "success")' <<< "$RESULTS"

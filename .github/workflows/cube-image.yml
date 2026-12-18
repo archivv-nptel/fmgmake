@@ -7,15 +7,7 @@ on:
   pull_request:
     branches:
       - main
-    paths:
-      - "docker/cube-image/**"
-      - "docker/cube/**"
-      # smoke-test.sh runs the cube service exactly as this file declares it.
-      - "docker/docker-compose.yml"
-      - ".github/workflows/cube-image.yml"
-      # The Trivy gate installs its scanner from here.
-      - ".github/actions/install-trivy/**"
-  # merge_group has no `paths` filter; the verify job diffs against the queue's base instead.
+  # Always report the required job. The change detector limits builds to Cube inputs.
   merge_group:
     branches:
       - main
@@ -45,8 +37,7 @@ env:
 
 jobs:
   verify:
-    if: github.repository == 'formbricks/formbricks'
-    name: Build, scan and smoke-test
+    name: Cube compatibility
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:

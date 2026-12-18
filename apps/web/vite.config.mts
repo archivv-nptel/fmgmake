@@ -57,6 +57,7 @@ export default defineConfig({
           name: "rsc",
           environment: "node",
           include: ["**/*.rsc.test.ts"],
+          exclude: ["node_modules/**", ".next/**", "playwright/**"],
           env: loadEnv("", process.cwd(), ""),
           setupFiles: ["./vitestSetup.rsc.ts"],
         },
@@ -67,9 +68,9 @@ export default defineConfig({
       reporter: ["text", "html", "lcov"], // Generate text summary and HTML reports
       reportsDirectory: "./coverage", // Output coverage reports to the coverage/ directory
       include: [
-        "app/**/*.ts",
-        "modules/**/*.ts",
-        "lib/**/*.ts",
+        "app/**/*.{ts,tsx}",
+        "modules/**/*.{ts,tsx}",
+        "lib/**/*.{ts,tsx}",
         "lingodotdev/**/*.ts",
         "instrumentation-client.ts",
         "instrumentation-node-config.ts",
@@ -79,8 +80,8 @@ export default defineConfig({
       // ENG-2432: `**/route.{ts,tsx}`, `**/actions.ts` and `**/action.ts` used to sit in this list, so
       // the API route handlers and server actions — the layer that does authorization and input
       // validation — were the only backend code outside the coverage gate. They are ordinary exported
-      // async functions; the ones that hold logic are unit-testable like anything else. `**/*.tsx`
-      // still covers `route.tsx`.
+      // async functions; the ones that hold logic are unit-testable like anything else. We
+      // include TSX as well so component changes have a measured denominator.
       exclude: [
         // Build and configuration files
         "**/.next/**", // Next.js build output
@@ -97,9 +98,6 @@ export default defineConfig({
         "**/__mocks__/**", // Jest-style mock directories
         "**/__fixtures__/**", // Test fixtures and the builders that make them
         "**/playwright/**", // Playwright E2E test files
-
-        // TSX files (covered by E2E tests)
-        "**/*.tsx", // All TSX/React component files
 
         // Next.js specific files
         "**/middleware.ts", // Next.js middleware

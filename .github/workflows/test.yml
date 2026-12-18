@@ -17,7 +17,7 @@ jobs:
     runs-on: ubuntu-latest
     # The web suite alone takes about 12 minutes with the internal API's route tests, plus setup; 15 left
     # no headroom and cancelled green runs. Still bounds a hung run.
-    timeout-minutes: 60
+    timeout-minutes: 90
     permissions:
       contents: read
 
@@ -30,7 +30,7 @@ jobs:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - uses: ./.github/actions/dangerous-git-checkout
+          fetch-depth: 2
 
       - name: Install pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
@@ -58,4 +58,9 @@ jobs:
           sed -i "s|REDIS_URL=.*|REDIS_URL=|" .env
 
       - name: Test
-        run: pnpm test --concurrency=1 --env-mode=loose -- --maxWorkers=2
+        run: pnpm test --concurrency=1 --env-mode=loose -- --maxWorkers=2 --allowOnly=false --coverage.enabled --coverage.reporter=json --reporter=default --reporter=json --outputFile.json=test-results/unit.json
+
+      - name: Require discovered tests and changed-line coverage
+        env:
+          BASE: ${{ github.event.pull_request.base.sha || github.event.merge_group.base_sha || github.event.before }}
+        run: node scripts/quality/results.mjs unit "${BASE:-HEAD^}"

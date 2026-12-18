@@ -3,3 +3,8 @@ self-hosted-runner:
     - blacksmith-8vcpu-ubuntu-2404
     - blacksmith-16vcpu-ubuntu-2404
     - blacksmith-32vcpu-ubuntu-2404-arm
+# GitHub supports queued concurrency. actionlint 1.7.12 does not recognize this key yet.
+paths:
+  .github/workflows/linear-release-cut.yml:
+    ignore:
+      - 'unexpected key "queue" for "concurrency" section'

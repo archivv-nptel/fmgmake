@@ -49,7 +49,7 @@ async function checkRedisAvailability(): Promise<boolean> {
  * Prerequisites:
  * - Redis server must be running and accessible
  * - REDIS_URL environment variable must be set to a valid Redis connection string
- * - Tests will be automatically skipped if REDIS_URL is empty or Redis client is not available
+ * - Without REDIS_URL this suite is reported as skipped. An unreachable configured server fails.
  *
  * Running the tests:
  * Local development: cd packages/cache && npx vitest run src/cache-integration.test.ts
@@ -114,15 +114,13 @@ async function checkRedisAvailability(): Promise<boolean> {
  * ❌ Poor error handling
  */
 
-describe("Cache Integration Tests - End-to-End Redis Operations", () => {
+describe.runIf(process.env.REDIS_URL)("Cache Integration Tests - End-to-End Redis Operations", () => {
   beforeAll(async () => {
     // Check Redis availability first
     isRedisAvailable = await checkRedisAvailability();
 
     if (!isRedisAvailable) {
-      logger.info("🟡 Cache Integration Tests: Redis not available - tests will be skipped");
-      logger.info("   To run these tests locally, ensure Redis is running and REDIS_URL is set");
-      return;
+      throw new Error("Configured Valkey instance is unavailable");
     }
 
     logger.info("🟢 Cache Integration Tests: Redis available - tests will run");
@@ -157,8 +155,7 @@ describe("Cache Integration Tests - End-to-End Redis Operations", () => {
 
   test("Basic cache operations: set, get, exists, del", async () => {
     if (!isRedisAvailable || !cacheService) {
-      logger.info("Skipping test: Redis not available");
-      return;
+      throw new Error("Missing live Valkey fixture");
     }
 
     const key = createCacheKey.workspace.state("basic-ops-test");
@@ -209,8 +206,7 @@ describe("Cache Integration Tests - End-to-End Redis Operations", () => {
 
   test("withCache miss/hit pattern: first call miss, second call hit", async () => {
     if (!isRedisAvailable || !cacheService) {
-      logger.info("Skipping test: Redis not available");
-      return;
+      throw new Error("Missing live Valkey fixture");
     }
 
     const key = createCacheKey.workspace.state("miss-hit-test");
@@ -251,8 +247,7 @@ describe("Cache Integration Tests - End-to-End Redis Operations", () => {
 
   test("Cache invalidation: del() clears cache and forces recomputation", async () => {
     if (!isRedisAvailable || !cacheService) {
-      logger.info("Skipping test: Redis not available");
-      return;
+      throw new Error("Missing live Valkey fixture");
     }
 
     const key = createCacheKey.workspace.state("invalidation-test");
@@ -305,8 +300,7 @@ describe("Cache Integration Tests - End-to-End Redis Operations", () => {
 
   test("TTL expiry behavior: cache expires automatically", async () => {
     if (!isRedisAvailable || !cacheService) {
-      logger.info("Skipping test: Redis not available");
-      return;
+      throw new Error("Missing live Valkey fixture");
     }
 
     const key = createCacheKey.workspace.state("ttl-expiry-test");
@@ -362,8 +356,7 @@ describe("Cache Integration Tests - End-to-End Redis Operations", () => {
 
   test("Concurrent cache operations: thread safety", async () => {
     if (!isRedisAvailable || !cacheService) {
-      logger.info("Skipping test: Redis not available");
-      return;
+      throw new Error("Missing live Valkey fixture");
     }
 
     const baseKey = "concurrent-test";
@@ -428,8 +421,7 @@ describe("Cache Integration Tests - End-to-End Redis Operations", () => {
 
   test("Different data types: serialization correctness", async () => {
     if (!isRedisAvailable || !cacheService) {
-      logger.info("Skipping test: Redis not available");
-      return;
+      throw new Error("Missing live Valkey fixture");
     }
 
     // Null serialization is covered below via withCacheNullable.
@@ -534,8 +526,7 @@ describe("Cache Integration Tests - End-to-End Redis Operations", () => {
 
   test("Error handling: graceful degradation when operations fail", async () => {
     if (!isRedisAvailable || !cacheService) {
-      logger.info("Skipping test: Redis not available");
-      return;
+      throw new Error("Missing live Valkey fixture");
     }
 
     // Test with invalid TTL (should handle gracefully)
@@ -573,8 +564,7 @@ describe("Cache Integration Tests - End-to-End Redis Operations", () => {
 
   test("withCacheNullable: round-trips real values and cached nulls without re-executing fn", async () => {
     if (!isRedisAvailable || !cacheService) {
-      logger.info("Skipping test: Redis not available");
-      return;
+      throw new Error("Missing live Valkey fixture");
     }
 
     const realKey = createCacheKey.workspace.state("nullable-real");

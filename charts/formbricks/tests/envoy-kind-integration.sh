@@ -87,11 +87,14 @@ chmod 700 "$kind_bin"
 # This PR's Cube tag is only published after merge. Build the candidate locally so a revision bump
 # cannot leave Helm waiting for an image that does not exist in GHCR yet. The fixture uses Never to
 # forbid registry fallback and ensure the deployed image is this candidate.
-echo 'Building the Cube candidate for the kind lifecycle test'
+echo 'Building the web and Cube candidates for the kind lifecycle test'
+docker build --tag fmgmake-web:envoy-kind --build-arg FORMBRICKS_BUILD_VARIANT=pr \
+  --build-arg NODE_OPTIONS=--max-old-space-size=4096 \
+  --file "${CHART_DIR}/../../apps/web/Dockerfile" "${CHART_DIR}/../.."
 docker build --tag formbricks-cube:envoy-kind "${CHART_DIR}/../../docker/cube-image"
 ci_pull_image "$NODE_IMAGE"
 "$kind_bin" create cluster --name "$CLUSTER_NAME" --image "$NODE_IMAGE" --wait 120s
-"$kind_bin" load docker-image formbricks-cube:envoy-kind --name "$CLUSTER_NAME"
+"$kind_bin" load docker-image fmgmake-web:envoy-kind formbricks-cube:envoy-kind --name "$CLUSTER_NAME"
 
 # The platform installs Gateway API Standard and the matching Envoy CRDs as separate ownership units.
 ci_download \

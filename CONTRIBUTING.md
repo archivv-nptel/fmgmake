@@ -1,23 +1,11 @@
-# 🚀 Join the Formbricks Tribe! 🧱
+# Contributing to FmgMake
 
-First and foremost, we're absolutely thrilled that you're considering becoming a part of the Formbricks Tribe! 🤗
+Read the [Mandatory Feature Implementation, Testing & Verification Guide](docs/agents/feature-verification.md) before starting any change. [Pinned issue #122](https://github.com/archivv-nptel/fmgmake/issues/122) carries the same requirements. They apply equally to people and AI agents.
 
-Discover a myriad of ways to leave your mark on Formbricks — whether it's by squashing bugs, crafting new features, or enhancing our documentation.
+1. Review [coding standards](CODING_STANDARDS.md), the complete issue and existing callers. Trace the real path from input through authorization to its observable effect. Record each acceptance criterion.
+2. Demonstrate the bug or missing behavior with a failing control. Implement the complete path and verify success, boundary conditions, rejection, recovery, persistence and backwards compatibility. Keep regression tests.
+3. Run the [baseline commands and applicable suites](docs/agents/feature-verification.md#required-baseline-for-every-feature-and-fix) sequentially on the current base. Include integration, browser, contract, dependency, security, race and resource checks that apply. Report actual results and limitations.
+4. Complete the [PR checklist](.github/pull_request_template.md) with evidence for each criterion. Keep tracker issues open. Use a separate issue for standalone bugs and avoid posting sensitive details publicly.
+5. Reviewers must independently check the issue, real-world behavior and final diff. Never merge with a missing gate, unresolved gap, disabled test or weakened assertion. A passing run alone cannot establish completeness.
 
-## 🐛 Issue Hunters
-
-Did you stumble upon a bug? Encountered a hiccup in deployment? Perhaps you have some user feedback to share? Your quickest route to help us out is by [raising an issue](https://github.com/formbricks/formbricks/issues/new/choose). We're on standby to respond swiftly.
-
-## 💡 Feature Architects
-
-Are you brimming with brilliant ideas? For new features that can elevate Formbricks, create an issue and slap on the "Enhancement" tag. We adore every concept that you throw our way. Just make sure to provide us with the "why" behind your idea. We're all ears!
-
-## 🛠 Crafting Pull Requests
-
-For the time being, we don't have the capacity to properly facilitate community contributions. It's a lot of engineering attention often spent on issues which don't follow our prioritization, so we've decided to only facilitate community code contributions in rare exceptions in the coming months.
-
-## 🚀 Aspiring Features
-
-If you spot a feature that isn't part of our official plan but could propel Formbricks forward, don't hesitate. Raise it as an enhancement issue, and let us know you're ready to take the lead. We'll be quick to respond.
-
-Together, let's craft the future of Formbricks, making it better, bolder, and more brilliant! 🚀🧱🌟
+See the [verification audit](docs/agents/verification-audit.md) for the failure history, controls and remaining review obligations.

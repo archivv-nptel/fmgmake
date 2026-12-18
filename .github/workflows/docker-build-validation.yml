@@ -3,12 +3,11 @@ name: Docker Build Validation
 on:
   push:
     branches: [main]
-  pull_request:
-    branches:
-      - main
-  merge_group:
-    branches:
-      - main
+  workflow_call:
+    inputs:
+      force_local_builder:
+        type: boolean
+        default: false
   workflow_dispatch:
     inputs:
       force_local_builder:
@@ -50,6 +49,9 @@ jobs:
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
+
+      - name: Render default and opt-in Compose deployments
+        run: bash scripts/quality/compose.sh
 
       - name: Setup repository Node.js version
         uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -302,6 +304,11 @@ jobs:
             hub_api_key=build-time-placeholder
             cubejs_api_url=http://localhost:4000
             cubejs_api_secret=build-time-placeholder
+
+      - uses: ./.github/actions/install-trivy
+
+      - name: Reject fixable critical vulnerabilities in the candidate
+        run: trivy image --scanners vuln --severity CRITICAL --ignore-unfixed --ignorefile /dev/null --exit-code 1 --image-src docker "formbricks-test:$GITHUB_SHA"
 
       - name: Verify assembled Next runtime
         env:

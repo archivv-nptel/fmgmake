@@ -112,18 +112,17 @@ async function isQueueReady(url: string): Promise<boolean> {
   }
 }
 
-describe("BullMQ integration tests", () => {
+describe.runIf(process.env.REDIS_URL)("BullMQ integration tests", () => {
   beforeAll(async () => {
     redisUrl = process.env.REDIS_URL;
 
     if (!redisUrl) {
-      logger.info("BullMQ integration tests skipped because REDIS_URL is not configured");
-      return;
+      throw new Error("Missing REDIS_URL");
     }
 
     isRedisAvailable = await isQueueReady(redisUrl);
     if (!isRedisAvailable) {
-      return;
+      throw new Error("Configured Valkey instance is unavailable");
     }
 
     runtime = await startJobsRuntime({ redisUrl });
@@ -156,8 +155,7 @@ describe("BullMQ integration tests", () => {
 
   test("processes the test log job end-to-end", async () => {
     if (!isRedisAvailable || !queueEvents) {
-      logger.info("Skipping BullMQ integration test: Redis not available");
-      return;
+      throw new Error("Missing live Valkey fixture");
     }
 
     const job = await enqueueTestLogJob({ message: "integration success" });
@@ -172,8 +170,7 @@ describe("BullMQ integration tests", () => {
 
   test("retries and fails the test log job when instructed", async () => {
     if (!isRedisAvailable || !queueEvents) {
-      logger.info("Skipping BullMQ integration test: Redis not available");
-      return;
+      throw new Error("Missing live Valkey fixture");
     }
 
     const errorSpy = vi.spyOn(logger, "error");
@@ -200,8 +197,7 @@ describe("BullMQ integration tests", () => {
 
   test("processes delayed jobs after their scheduled time", async () => {
     if (!isRedisAvailable || !queueEvents) {
-      logger.info("Skipping BullMQ integration test: Redis not available");
-      return;
+      throw new Error("Missing live Valkey fixture");
     }
 
     const startedAt = Date.now();
@@ -217,8 +213,7 @@ describe("BullMQ integration tests", () => {
 
   test("upserts a recurring schedule that actually produces jobs", async () => {
     if (!isRedisAvailable || !runtime) {
-      logger.info("Skipping BullMQ integration test: Redis not available");
-      return;
+      throw new Error("Missing live Valkey fixture");
     }
 
     const { queue } = runtime;
@@ -260,8 +255,7 @@ describe("BullMQ integration tests", () => {
    */
   test("delivers the AuthZed projection while a long job holds the only default-queue slot", async () => {
     if (!isRedisAvailable || !redisUrl) {
-      logger.info("Skipping BullMQ integration test: Redis not available");
-      return;
+      throw new Error("Missing live Valkey fixture");
     }
 
     let markLongJobStarted: () => void = () => undefined;
@@ -326,8 +320,7 @@ describe("BullMQ integration tests", () => {
    */
   test("runs default-queue jobs and AuthZed delivery while an AuthZed audit holds its own queue", async () => {
     if (!isRedisAvailable || !redisUrl) {
-      logger.info("Skipping BullMQ integration test: Redis not available");
-      return;
+      throw new Error("Missing live Valkey fixture");
     }
 
     let markAuditStarted: () => void = () => undefined;
@@ -397,8 +390,7 @@ describe("BullMQ integration tests", () => {
    */
   test("resumes recurring AuthZed delivery on its own after a Redis outage", async () => {
     if (!isRedisAvailable || !redisUrl) {
-      logger.info("Skipping BullMQ integration test: Redis not available");
-      return;
+      throw new Error("Missing live Valkey fixture");
     }
 
     const proxy = await startRedisOutageProxy(new URL(redisUrl));
@@ -445,8 +437,7 @@ describe("BullMQ integration tests", () => {
 
   test("keeps producing work when a scheduler's repeat options change", async () => {
     if (!isRedisAvailable || !runtime) {
-      logger.info("Skipping BullMQ integration test: Redis not available");
-      return;
+      throw new Error("Missing live Valkey fixture");
     }
 
     const { queue } = runtime;

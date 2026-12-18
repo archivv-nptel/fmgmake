@@ -1,50 +1,37 @@
-<!-- Write this body with the `pr` skill (.agents/skills/pr). Title: Conventional Commits. -->
-
-<!-- `Fixes` closes the ticket on merge; use `Ref` for partial work. No ticket: delete the line, say why. -->
-
-Fixes ENG-
+<!-- Follow #122 and docs/agents/feature-verification.md. Never use a closing keyword for #7 or #8. -->
 
 ## What & why
 
-**Was:** _how it behaved before, one sentence_
+Issue and feature ID:
+Before:
+After:
+Entry point and durable effect:
 
-**Now:** _how it behaves after this PR, one sentence_
+## Verification evidence
 
-<!-- The smallest visual that makes the point: a diff sketch, a call or file tree, or mermaid. -->
+<!-- One row per issue criterion. Give a test path, an exact rerun command, counts and the observed result. -->
+<!-- Show the real failing control before the fix or with the critical decision inverted locally. -->
 
-## Where to look
+| Criterion | Path and behavior | Command | Observed result | Failing control |
+| --- | --- | --- | --- | --- |
+| AC-1 | | | | |
 
-<!-- 1–3 permalinks pinned to the head commit, ≤10 words each. Nothing risky? Say so. -->
+Sanitized logs or excerpts:
+Real-world verification:
+Inapplicable checks and reasons:
 
--
+## Merge risk
 
-## Merge danger
+Compatibility, migrations, environment and license impact:
+Security, data isolation and injection risks:
+Rollout and rollback:
+Open gaps:
 
-- [ ] This PR contains breaking changes
+## Mandatory checklist
 
-Why: _one line on why it is, or is not, breaking_
-
-**Door** (tick one)
-
-- [ ] Two-way door: a revert undoes it
-- [ ] One-way door: a revert does not undo it
-
-**Blast radius:** _what nearby could break_
-
-**Migrations & env:** none
-
-## Evidence
-
-Rerun: `one command covering the table`
-
-**Coverage**
-
-| Behaviour | How | Outcome |
-| --- | --- | --- |
-|  |  |  |
-
-<!-- UI change: before/after screenshots here. No visual change: write "No UI change". -->
-
-**Open gaps**
-
-- none
+- [ ] I mapped every acceptance criterion to an implementation and evidence.
+- [ ] I exercised the real entry point and checked the result and side effects.
+- [ ] I reproduced the defect or ran a failing control and retained regression coverage.
+- [ ] I ran the baseline and applicable integration, browser, contract and security tests.
+- [ ] I checked edge cases, concurrency, resource budgets and compatibility where applicable.
+- [ ] I verified docs, generated files and the final diff without weakening checks.

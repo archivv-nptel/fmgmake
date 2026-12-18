@@ -47,8 +47,6 @@ jobs:
         with:
           postgres: ${{ job.services.postgres.id }}
 
-      - uses: ./.github/actions/dangerous-git-checkout
-
       - name: Install pnpm
         uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
 
@@ -67,8 +65,7 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --config.platform=linux --config.architecture=x64
 
-      # The first checkout retains the event commit; dangerous-git-checkout then selects the PR
-      # head. Check the merged workflows too, using the existing dependency install.
+      # Validate the event snapshot independently of worktree or generated-file changes.
       - name: Check workflow conventions on the merge result
         env:
           WORKFLOW_REF: ${{ github.sha }}
@@ -79,6 +76,15 @@ jobs:
           trap 'rm -rf "$workflow_snapshot"' EXIT
           git archive "$WORKFLOW_REF" scripts/check-workflows.mjs .github/workflows | tar -x -C "$workflow_snapshot"
           node "$workflow_snapshot/scripts/check-workflows.mjs"
+
+      - name: Validate GitHub Actions syntax and expressions
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl -fsSL --retry 3 -o "$RUNNER_TEMP/actionlint.tgz" https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz
+          echo "8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  $RUNNER_TEMP/actionlint.tgz" | sha256sum --check --strict
+          tar xzf "$RUNNER_TEMP/actionlint.tgz" -C "$RUNNER_TEMP" actionlint
+          "$RUNNER_TEMP/actionlint" -shellcheck="" -pyflakes=""
 
       - name: Create .env
         run: pnpm dev:setup

@@ -18,7 +18,8 @@ if [ "$#" -ne 1 ]; then
 fi
 
 image="$1"
-hub_image_tag="${HUB_IMAGE_TAG:-0.8.5}"
+# Use the same disposable Hub schema fixture as the API job. Keep the existing tag override.
+hub_image="${HUB_IMAGE:-ghcr.io/formbricks/hub:${HUB_IMAGE_TAG:-0.14.3@sha256:63b85da9a0eb4346dd9350cd2bc82e9fe00b195756ad9a4bd50195ba874d10bc}}"
 script_dir="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 compose_file="$script_dir/../docker-compose.yml"
 helper="$script_dir/smoke-test.mjs"
@@ -76,9 +77,9 @@ render_compose() {
     POSTGRES_PASSWORD="$postgres_password" \
     AUTHZED_TOKEN=smoke-test \
     AUTHZED_DATABASE_PASSWORD=smoke-test \
-    HUB_IMAGE_REF=":$hub_image_tag" \
+    HUB_IMAGE="$hub_image" \
     CUBEJS_API_SECRET="$2" \
-    docker compose --env-file /dev/null -f "$compose_file" config --format json >"$1"
+    docker compose --env-file /dev/null -f "$compose_file" --profile hub config --format json >"$1"
 }
 
 render_compose "$work_dir/compose.json" "$api_secret"
@@ -86,7 +87,7 @@ render_compose "$work_dir/compose-without-secret.json" ""
 
 docker network create "$network" >/dev/null
 
-echo "Starting Postgres and applying the Hub $hub_image_tag schema"
+echo "Starting Postgres and applying the Hub schema"
 node "$helper" run "$work_dir/compose.json" postgres \
   --detach --name "$postgres" --network "$network" --network-alias postgres >/dev/null
 # Over TCP on purpose: during initdb the image runs a temporary server on the Unix socket only.

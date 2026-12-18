@@ -1,0 +1,108 @@
+name: Verification policy
+
+# Only trusted base files execute. The candidate is read as Git objects, never checked out.
+# A pull_request_target job runs on the base SHA, so publish a distinct status on the PR head.
+on:
+  push:
+    branches: [main]
+    paths: ["docs/agents/feature-verification.md"]
+  pull_request_target:
+    types: [opened, reopened, edited, synchronize, ready_for_review]
+
+concurrency:
+  group: verification-policy-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+  pull-requests: read
+  statuses: write
+
+jobs:
+  update-guide:
+    if: github.event_name == 'push' && github.repository == 'archivv-nptel/fmgmake'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          sparse-checkout: docs/agents
+      - name: Synchronize pinned guide from main
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          jq -Rs '{body: .}' docs/agents/feature-verification.md |
+            gh api -X PATCH "repos/$GITHUB_REPOSITORY/issues/122" --input - --silent
+
+  check:
+    if: github.event_name == 'pull_request_target'
+    name: Validate evidence against base policy
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    env:
+      PR: ${{ github.event.pull_request.number }}
+      HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+      BASE_SHA: ${{ github.event.pull_request.base.sha }}
+    steps:
+      - name: Harden the runner
+        uses: step-security/harden-runner@1d88384fd173af6ecb012dfd0264a306b711241a # v2.22.4
+        with:
+          egress-policy: audit
+      - name: Mark the head pending
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" -f state=pending -f context='Verification policy' \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --silent
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          persist-credentials: false
+          fetch-depth: 0
+      - name: Inspect Git objects with the base policy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          gh api "$api/pulls/$PR" > "$RUNNER_TEMP/pr.json"
+          jq -e --arg sha "$HEAD_SHA" '.head.sha == $sha' "$RUNNER_TEMP/pr.json"
+          jq -r '.body // ""' "$RUNNER_TEMP/pr.json" > "$RUNNER_TEMP/body"
+          git fetch --no-tags origin "refs/pull/$PR/head"
+          test "$(git rev-parse FETCH_HEAD)" = "$HEAD_SHA"
+          base="$(git merge-base "$BASE_SHA" "$HEAD_SHA")"
+
+          # Only approvals by a different maintainer on this exact revision count.
+          author=$(jq -r .user.login "$RUNNER_TEMP/pr.json")
+          gh api --paginate --slurp "$api/pulls/$PR/reviews?per_page=100" > "$RUNNER_TEMP/reviews.json"
+          jq -r --arg author "$author" --arg sha "$HEAD_SHA" '
+            add // [] | map(select(.user.login != $author and .state != "COMMENTED"))
+            | group_by(.user.login)[] | last | select(.state == "APPROVED" and .commit_id == $sha) | .user.login
+          ' "$RUNNER_TEMP/reviews.json" > "$RUNNER_TEMP/reviewers"
+          while read -r reviewer; do
+            role=$(gh api "$api/collaborators/$reviewer/permission" --jq .role_name)
+            if [[ $role == maintain || $role == admin ]]; then
+              export REVIEWED_SHA="$HEAD_SHA"
+              break
+            fi
+          done < "$RUNNER_TEMP/reviewers"
+          node scripts/quality/policy.mjs "$base" "$HEAD_SHA" "$RUNNER_TEMP/body"
+      - name: Publish the decision for this SHA
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RESULT: ${{ job.status }}
+        run: |
+          state=failure
+          if [ "$RESULT" = success ]; then state=success; fi
+          gh api "repos/$GITHUB_REPOSITORY/statuses/$HEAD_SHA" -f state="$state" -f context='Verification policy' \
+            -f target_url="$GITHUB_SERVER_URL/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID" --silent

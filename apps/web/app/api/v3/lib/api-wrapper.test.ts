@@ -321,6 +321,31 @@ describe("withV3ApiWrapper", () => {
     expect(mockGetSession).not.toHaveBeenCalled();
   });
 
+  test.each(["both", "apiKey"] as const)(
+    "rejects forged tenant and actor hints before a %s write",
+    async (auth) => {
+      const handler = vi.fn(async () => Response.json({ stored: true }));
+      const wrapped = withV3ApiWrapper({ auth, handler });
+      const response = await wrapped(
+        new NextRequest("http://localhost/api/v3/surveys?tenantId=victim", {
+          method: "POST",
+          headers: {
+            ...SAME_ORIGIN_HEADERS,
+            "Content-Type": "application/json",
+            "x-tenant-id": "victim",
+            "x-user-id": "claimed-owner",
+            "x-organization-id": "victim",
+          },
+          body: JSON.stringify({ tenantId: "victim", actorId: "claimed-owner" }),
+        }),
+        {}
+      );
+      expect(response.status).toBe(401);
+      expect(response.headers.get("WWW-Authenticate")).toBe('Bearer realm="formbricks"');
+      expect(handler).not.toHaveBeenCalled();
+    }
+  );
+
   test("returns 401 problem response when authentication is required but missing", async () => {
     const handler = vi.fn(async () => Response.json({ ok: true }));
     const wrapped = withV3ApiWrapper({

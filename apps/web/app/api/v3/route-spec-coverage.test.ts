@@ -51,7 +51,7 @@ const collectRouteOperations = (): TRouteOperation[] =>
     .filter((file) => !file.includes("[[..."))
     .flatMap((file) => {
       const source = readFileSync(file, "utf8");
-      const auth = /\bauth:\s*"([a-z]+)"/.exec(source)?.[1] ?? null;
+      const auth = /\bauth:\s*"([a-zA-Z]+)"/.exec(source)?.[1] ?? null;
       const path = toPathKey(file);
       return exportedMethods(source).map((method) => ({ key: `${method} ${path}`, auth, file }));
     });
@@ -82,7 +82,7 @@ describe("API v3 route and OpenAPI coverage", () => {
 
   test("every public operation is documented in the bundle", () => {
     const undocumented = routes
-      .filter((route) => route.auth === "both" && !documented.has(route.key))
+      .filter((route) => (route.auth === "both" || route.auth === "apiKey") && !documented.has(route.key))
       .map((route) => route.key);
     expect(undocumented).toEqual([]);
   });

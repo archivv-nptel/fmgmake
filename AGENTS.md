@@ -1,5 +1,11 @@
 # Repository Guidelines
 
+## Mandatory implementation and verification
+
+Every agent and contributor must follow [the full implementation and testing guide](docs/agents/feature-verification.md) and [pinned issue #122](https://github.com/archivv-nptel/fmgmake/issues/122) for every change. Read them before planning and complete [the PR checklist](.github/pull_request_template.md) before requesting a merge.
+
+Map every issue criterion to a real entry point, implementation, test, failing control and observed result. Run the guide's baseline and applicable suites sequentially against the current target. Verify failure paths, authorization, real side effects, compatibility, performance and docs. Disclose every missing fixture or unverified outcome. Never mark work complete from CI status alone. Never disable a gate, substitute simulated behavior, weaken an assertion or close a tracker. Changes to verification controls or existing assertions require independent maintainer review.
+
 ## Project Structure & Module Organization
 
 Formbricks runs as a pnpm/turbo monorepo. `apps/web` is the Next.js product surface, with feature modules under `app/` and `modules/`, assets in `public/` and `images/`, and Playwright specs in `apps/web/playwright/`. `apps/storybook` renders reusable UI pieces for review. Shared logic lives in `packages/*`: `database` (Prisma schemas/migrations), `surveys`, `js-core`, `types`, plus linting and TypeScript presets (`config-*`). Deployment collateral is kept in `docs/`, `docker/`, and `charts/`. Unit tests sit next to their source as `*.test.ts` or inside `__tests__`.
