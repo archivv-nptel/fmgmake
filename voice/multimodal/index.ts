@@ -1,0 +1,43 @@
+export {
+  ADAPTER_KIND,
+  CLOUD_EVENT_TYPE,
+  CONTRACT_ID,
+  DB_TABLE_MODEL,
+  FEATURE_ID,
+  MODULE_DEPENDENCIES,
+  MultimodalServiceError,
+  OWNERSHIP_ID,
+  OWNER_MODULE,
+  TTFA_SLA_MS,
+  type AudioCodec,
+  type AudioMediaSessionRecord,
+  type AudioStreamChunk,
+  type DeliveryMode,
+  type MultimodalCloudEvent,
+  type MultimodalCloudEventData,
+  type MultimodalErrorCode,
+  type MultimodalServiceConfig,
+  type RebacContext,
+  type RebacScope,
+  type SessionStatus,
+  type SlaMetricsSummary,
+  type SupportedLocale,
+  type SynthesizeTtsInput,
+  type SynthesizeTtsResult,
+  type TtsEngineStatus,
+  type VadClassificationResult,
+  type VadFrameInput,
+  type VadFrameLabel,
+  type VadThresholds,
+  type VoiceCommandIntent,
+  type VoiceCommandRouteInput,
+  type VoiceCommandRouteResult,
+} from "./types";
+
+export {
+  InMemoryAudioMediaSessionRepository,
+  type AudioMediaSessionRepository,
+  type SessionUpdatePatch,
+} from "./repository";
+
+export { MultimodalVoiceService, deterministicDigest } from "./service";
