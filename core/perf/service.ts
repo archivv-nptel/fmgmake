@@ -326,7 +326,7 @@ export class AdaptiveEdgeCache {
 
     const normalizedTags = Array.from(new Set(tags.map((t) => t.trim()).filter((t) => t.length > 0)));
 
-    const entry: EdgeCacheEntry<T> = {
+    const entry: EdgeCacheEntry = {
       scopedKey,
       rawKey,
       organizationId,
