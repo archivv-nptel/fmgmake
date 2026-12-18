@@ -16,6 +16,7 @@
     "playwright/**/*.ts",
     "scripts/**/*.ts",
     "scripts/**/*.mts",
-    "../../packages/types/*.d.ts"
+    "../../packages/types/*.d.ts",
+    "../../tests/**/*.ts"
   ]
 }
