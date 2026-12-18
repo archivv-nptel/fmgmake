@@ -1,0 +1,30 @@
+export {
+  B2bHealthRollupError,
+  B2bHealthRollupService,
+  classifyChurnRiskBand,
+  createDeterministicId,
+  DEFAULT_ROLE_WEIGHTS,
+  extractEmailDomain,
+  isPublicFreeMailDomain,
+  PUBLIC_FREEMAIL_DOMAINS,
+} from "./service";
+
+export type {
+  AccountHealthRollup,
+  B2bHealthRollupErrorCode,
+  ChurnRiskBand,
+  CrmAccountInput,
+  CrmAccountRecord,
+  HealthRollupResult,
+  R26CrmSyncAccountRecord,
+  R26CrmSyncPayload,
+  R38HealthSummary,
+  ResponseMatchStatus,
+  RiskBandBreakdown,
+  RoleWeightConfig,
+  RollupQueryOptions,
+  StakeholderRole,
+  TerritoryActor,
+  VocResponseInput,
+  VocResponseRecord,
+} from "./types";
