@@ -307,7 +307,9 @@ overrides:
   # GHSA-r292-9mhp-454m: node-tar <=7.5.20 has uncontrolled recursion in
   # mapHas/filesFilter, allowing an uncatchable stack-overflow DoS via a crafted
   # long-path tar entry during member selection; patched in 7.5.21.
-  # load-bearing: the sqlite3 / node-gyp@8 chain resolves the tar 6.x line (6.2.1).
+  # SQLite's node-gyp 8 uses the legacy streaming tar API, so clean installs fail to
+  # fetch Node headers with tar 8. Upgrade the native builder together with tar.
+  sqlite3>node-gyp: 13.2.0
   tar: 8.0.2
   # ENG-1527-batch / GHSA-mh29-5h37-fv8m + GHSA-h67p-54hq-rp68: js-yaml <4.1.2 quadratic-complexity
   # DoS via merge keys / repeated aliases (dev-only, via @redocly/cli). No 4.1.2 published; 4.2.0 is the

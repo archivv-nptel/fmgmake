@@ -24,6 +24,8 @@ The first hosted community signup run requested open registration and correctly 
 
 The first Cube scan blocked the release. The npm lockfile audit covers dependencies outside the pnpm workspace. The image scan also found four fixable high or critical findings across libc, OpenSSL and zstd after the npm fixes. Refresh the pinned nonroot runtime and check both architectures. No vulnerability exception is needed.
 
+A cached SQLite install passed while a fresh GitHub runner failed with exit 7. The old native builder used a streaming extraction interface removed by the security patch for tar. The earlier local file extraction check exercised a different API. A new regression uses an empty cache, a loopback server and the installed SQLite builder to verify the actual streamed archive and checksum. Retain a clean native rebuild when updating these pins.
+
 ## Before and after
 
 | Area                         | Baseline                                                                                                      | Implemented in this change                                                                                                                                                                                                                                                                                                             |
