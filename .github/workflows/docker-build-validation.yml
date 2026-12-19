@@ -308,7 +308,7 @@ jobs:
       - uses: ./.github/actions/install-trivy
 
       - name: Reject fixable critical vulnerabilities in the candidate
-        run: trivy image --scanners vuln --severity CRITICAL --ignore-unfixed --ignorefile /dev/null --exit-code 1 --image-src docker "formbricks-test:$GITHUB_SHA"
+        run: bash scripts/quality/scan-image.sh "formbricks-test:$GITHUB_SHA" CRITICAL
 
       - name: Verify assembled Next runtime
         env:

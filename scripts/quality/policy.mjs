@@ -13,8 +13,8 @@ const matchesAny =
 const isControl = matchesAny(
   /^(?:\.github|scripts|packages\/config-[^/]+)\//,
   /^(?:authzed\/validate\.sh|docs\/api-v3-reference\/contract-tests\/|apps\/web\/integration\/)/,
-  /(?:^|\/)(?:vitest|vite\.config|playwright\.config|tsconfig|oxlint|\.trivyignore)[^/]*$/,
-  /(?:^|\/)(?:turbo\.json|\.npmrc|pnpm-workspace\.yaml|\.prettierignore|\.gitattributes|package\.json)$/,
+  /(?:^|\/)(?:vitest|vite\.config|playwright(?:\.local)?\.config|tsconfig|\.?oxlint|\.prettier|\.trivyignore)[^/]*$/,
+  /(?:^|\/)(?:turbo\.json|\.npmrc|pnpm-workspace\.yaml|pnpm-lock\.yaml|\.dockerignore|Dockerfile|\.gitattributes|package\.json)$/,
   /^(?:AGENTS\.md|CONTRIBUTING\.md|docs\/agents\/feature-verification\.md|CODING_STANDARDS\.md)$/
 );
 const suppressed = matchesAny(
@@ -23,6 +23,19 @@ const suppressed = matchesAny(
   /\b(?:istanbul|c8|v8) ignore\b|@ts-(?:ignore|nocheck|expect-error)/,
   /(?:eslint|oxlint|prettier)-(?:disable|ignore)|--passWithNoTests|--no-verify/
 );
+// These exact opt-in declarations have a second, mandatory live run with zero skips.
+// Treat any other conditional registration as a violation, including in these suites.
+const liveRegistrations = new Map([
+  [
+    "packages/cache/src/cache-integration.test.ts",
+    'describe.runIf(process.env.REDIS_URL)("Cache Integration Tests - End-to-End Redis Operations", () => {',
+  ],
+  [
+    "packages/jobs/src/jobs-integration.test.ts",
+    'describe.runIf(process.env.REDIS_URL)("BullMQ integration tests", () => {',
+  ],
+]);
+
 const placeholder = matchesAny(
   /throw\s+new\s+\w*Error\(\s*["'`](?:todo|not implemented|implement me)/i,
   /\b(?:simulated(?:CpuMs|MemoryKb|WorkingSetMb|LatencyMs)|simulatePluginCrash)\b/i,
@@ -177,7 +190,8 @@ export function reviewDiff(base, head) {
       state.errors.push(file + " edits an existing migration");
     if (!sourceFile.test(file) || file.startsWith("scripts/quality/")) continue;
     const change = fileChanges(base, head, file);
-    if (change.added.some(suppressed)) state.errors.push(file + " introduces a disabled test or suppression");
+    if (change.added.some((line) => line !== liveRegistrations.get(file) && suppressed(line)))
+      state.errors.push(file + " introduces a disabled test or suppression");
     if (testFile.test(file)) checkTest(change, state);
     else checkImplementation(change, state);
   }

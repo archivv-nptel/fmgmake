@@ -22,6 +22,7 @@ on:
       - ".github/workflows/cube-image.yml"
       # The Trivy gate installs its scanner from here.
       - ".github/actions/install-trivy/**"
+      - "scripts/quality/scan-image.sh"
   workflow_dispatch:
 
 permissions:
@@ -71,7 +72,7 @@ jobs:
 
           git fetch --no-tags --depth=1 origin "$BASE_SHA"
           if git diff --quiet "$BASE_SHA" HEAD -- docker/cube-image docker/cube docker/docker-compose.yml \
-            .github/workflows/cube-image.yml .github/actions/install-trivy; then
+            .github/workflows/cube-image.yml .github/actions/install-trivy scripts/quality/scan-image.sh; then
             echo "No Cube image changes; skipping."
             echo "relevant=false" >> "$GITHUB_OUTPUT"
             exit 0
@@ -84,7 +85,7 @@ jobs:
           image_inputs=(docker/cube-image/Dockerfile docker/cube-image/package.json
             docker/cube-image/package-lock.json docker/cube-image/native.sha256)
           if git diff --quiet "$BASE_SHA" HEAD -- "${image_inputs[@]}" docker/cube-image/.trivyignore.yaml \
-            .github/workflows/cube-image.yml .github/actions/install-trivy; then
+            .github/workflows/cube-image.yml .github/actions/install-trivy scripts/quality/scan-image.sh; then
             echo "image=false" >> "$GITHUB_OUTPUT"
           else
             echo "image=true" >> "$GITHUB_OUTPUT"
@@ -133,16 +134,7 @@ jobs:
 
       - name: Trivy gate (CRITICAL and HIGH with a fix)
         if: steps.changes.outputs.image == 'true'
-        uses: aquasecurity/trivy-action@ed142fd0673e97e23eac54620cfb913e5ce36c25 # v0.36.0
-        with:
-          skip-setup-trivy: true
-          image-ref: formbricks-cube:ci
-          scanners: vuln
-          severity: "CRITICAL,HIGH"
-          ignore-unfixed: true
-          trivyignores: docker/cube-image/.trivyignore.yaml
-          exit-code: "1"
-          format: table
+        run: bash scripts/quality/scan-image.sh formbricks-cube:ci CRITICAL,HIGH docker/cube-image/.trivyignore.yaml
 
       - name: Set up Node.js
         if: steps.changes.outputs.relevant == 'true'

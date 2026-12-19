@@ -1,6 +1,6 @@
-# ghcr.io/formbricks/cube
+# ghcr.io/archivv-nptel/fmgmake-cube
 
-The Cube image the Formbricks Compose files and Helm chart run by default. It holds the Cube API server
+The Cube image for the FmgMake Compose and Helm deployments. It holds the Cube API server
 (`@cubejs-backend/server`) and its Postgres driver on `gcr.io/distroless/nodejs24-debian13:nonroot`, for
 `linux/amd64` and `linux/arm64`. The configuration it serves (`cube.js` and the `FeedbackRecords` model) is
 not baked in; Compose mounts it from [`docker/cube`](../cube) and Helm from a ConfigMap.
@@ -30,10 +30,9 @@ Change the tag whenever the image changes:
   edit, a lockfile refresh.
 - Reset `REVISION` to `1` when the Cube version changes.
 
-Then point `docker/docker-compose.yml` and `cube.image.tag` in `charts/formbricks/values.yaml` at the new
-tag in the same pull request, and, when the Cube version changed, `docker-compose.dev.yml` at
-`cubejs/cube:v<Cube version>`. A unit test in `docker/__tests__/formbricks-script.test.ts` fails while any of
-the three does not match.
+Production Compose builds the local Dockerfile and tags it with the fork's `latest` name. Helm defaults
+to that repository and tag. Deployments using an immutable published tag need to update their override.
+Keep the development image at the matching Cube version.
 
 Dependabot security updates for `package-lock.json` need the same `REVISION` bump before they can merge.
 
@@ -85,6 +84,11 @@ before it fails in Kubernetes.
    package that pulls it in requires the fixed version itself, and keep the image smoke test and the
    Trivy gate passing.
 
+Cube 1.8.25 uses GraphQL 15. Pin `graphql-scalars` to 1.24.0, the last release before the vulnerable
+PhoneNumber regex (GHSA-x8rm-f576-gq67) within the gateway's supported range. A 2.x upgrade requires
+GraphQL 16 or newer. The overrides for tar and cross-spawn address their extraction and process-launch
+advisories. Run `npm audit --audit-level high` in this directory separately from the pnpm workspace.
+
 ## Trivy gate and `.trivyignore.yaml`
 
 `.github/workflows/cube-image.yml` fails on any CRITICAL or HIGH finding that has a fix. An entry in
@@ -92,6 +96,8 @@ before it fails in Kubernetes.
 gate turns red again and forces a re-check. Remove an entry as soon as a new base digest carries the fix.
 
 ## Publishing
+
+This fork runs verification only. The following publishing instructions describe upstream releases.
 
 `cube-image.yml` publishes on every push to `main` that touches this directory, `docker/cube`,
 `docker/docker-compose.yml` or the workflow, and on manual runs from `main`. It builds both architectures, pushes the tag and `latest`, and signs

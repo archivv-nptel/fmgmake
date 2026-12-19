@@ -65,6 +65,9 @@ jobs:
       - name: Install dependencies
         run: pnpm install --frozen-lockfile --config.platform=linux --config.architecture=x64
 
+      - name: Reject high and critical vulnerabilities in the resolved workspace
+        run: pnpm audit --audit-level high
+
       # Validate the event snapshot independently of worktree or generated-file changes.
       - name: Check workflow conventions on the merge result
         env:

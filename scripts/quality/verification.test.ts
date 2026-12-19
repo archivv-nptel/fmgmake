@@ -88,12 +88,18 @@ describe("independent PR controls", () => {
     write("scripts/quality/policy.mjs", "process.exit(0)");
     write(".github/workflows/test.yml", "jobs: {}");
     write("apps/web/app/api/v2/fmgmake/insecure/route.ts", 'throw new Error("Not implemented");');
+    write("apps/web/app/api/v3/unguarded/route.ts", "export const GET = () => Response.json({ok:true});");
+    write("apps/web/vite.config.mts", "export default { test: { coverage: { thresholds: { lines: 0 } } } };");
     const bad = verify(commit());
     expect(bad.status).not.toBe(0);
     for (const reason of [
       "disabled test",
       "constant assertion",
       "legacy feature endpoint",
+      "OpenAPI source",
+      "MCP implementation",
+      "real integration test",
+      "apps/web/vite.config.mts",
       "placeholder",
       "scripts/quality/policy.mjs",
       ".github/workflows/test.yml",

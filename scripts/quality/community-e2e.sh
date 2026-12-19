@@ -7,7 +7,7 @@ run_journeys() {
   shift
   local report="$PWD/test-results/community-$phase.json"
   PLAYWRIGHT_JSON_OUTPUT_FILE="$report" PLAYWRIGHT_HTML_OPEN=never PLAYWRIGHT_HTML_OUTPUT_DIR="playwright-report/$phase" \
-    pnpm test:e2e --forbid-only --fail-on-flaky-tests --reporter=line,json,html "$@"
+    pnpm test:e2e --forbid-only --fail-on-flaky-tests --reporter=line,json,html,github "$@"
   jq -e '.stats | .expected > 0 and .skipped == 0 and .unexpected == 0 and .flaky == 0' "$report"
 }
 # Exercise changed journey specs in addition to the stable community matrix.

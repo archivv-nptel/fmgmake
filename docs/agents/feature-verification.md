@@ -19,6 +19,7 @@ Use a clean checkout, the Node version in `.nvmrc`, the pinned pnpm version and 
 ```sh
 git fetch origin main
 pnpm install --frozen-lockfile
+pnpm audit --audit-level high
 pnpm dev:setup
 pnpm format:check
 pnpm lint
