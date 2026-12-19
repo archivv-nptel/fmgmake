@@ -20,6 +20,10 @@ The full workspace audit on the baseline lockfile reported 27 high and 3 critica
 
 The authorization performance fixture left thousands of survey projection events behind. Preparing the next tenant replayed that backlog and timed out. Reset the isolated DB and outbox together between workloads. Keep the 50 and 3,000 survey budgets and the foreign-tenant denial.
 
+The first hosted community signup run requested open registration and correctly got 404. A self-hosted organization requires an invitation after bootstrap. Keep that denial, generate a signed link through the authenticated API and verify membership and invite consumption after the response. Use a local SMTP capture service. The rendered success screen alone cannot prove that provisioning completed.
+
+The first Cube scan blocked the release. The npm lockfile audit covers dependencies outside the pnpm workspace. The image scan also found four fixable high or critical findings across libc, OpenSSL and zstd after the npm fixes. Refresh the pinned nonroot runtime and check both architectures. No vulnerability exception is needed.
+
 ## Before and after
 
 | Area                         | Baseline                                                                                                      | Implemented in this change                                                                                                                                                                                                                                                                                                             |

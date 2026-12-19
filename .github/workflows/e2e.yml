@@ -106,6 +106,14 @@ jobs:
         run: bash scripts/start-authzed-ci.sh
         shell: bash
 
+      - name: Capture invite notifications on the runner
+        run: |
+          source "$RUNNER_TEMP/formbricks-ci/ci-network.sh"
+          mailhog=arjenz/mailhog@sha256:912163b2b770119c9d105d610b8366d3afd93d06aa0b41611380767e6deb6094
+          ci_pull_image "$mailhog"
+          docker run --detach --rm -p 127.0.0.1:1025:1025 -p 127.0.0.1:8025:8025 "$mailhog"
+          curl --fail --silent --show-error --retry 8 --retry-connrefused http://127.0.0.1:8025/api/v2/messages >/dev/null
+
       - name: Start RustFS Server
         run: |
           set -euo pipefail
