@@ -1,0 +1,18 @@
+// R22-F01 (PR #9) Production Prisma Model
+
+model FmgMakeRebacTuple {
+  id          String   @id @default(cuid())
+  tenantId    String
+  objectType  String
+  objectId    String
+  relation    String
+  subjectType String
+  subjectId   String
+  zedToken    String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@unique([tenantId, objectType, objectId, relation, subjectType, subjectId])
+  @@index([tenantId, objectType, objectId])
+  @@index([tenantId, subjectType, subjectId])
+}
