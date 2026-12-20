@@ -1,0 +1,23 @@
+// R22-F28 (PR #69) Production Prisma Model
+
+model FmgMakeGraphSyncEntityF28 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  actorId             String
+  sourceDocumentId    String
+  entityKey           String
+  entityType          String
+  neighborsJson       Json
+  hopDepth            Int
+  retrievalMode       String
+  queryLatencyMs      Int
+  contextDigestHex    String
+  degradedFallback    Boolean  @default(false)
+  cloudEventId        String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, entityKey])
+  @@map("fmgmake_graph_sync_entities_f28")
+}
