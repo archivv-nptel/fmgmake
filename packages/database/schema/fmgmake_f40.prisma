@@ -1,0 +1,23 @@
+// R22-F40 (PR #81) Production Prisma Model
+
+model FmgMakePlatformIntegrationClaimF40 {
+  id                    String   @id @default(cuid())
+  tenantId              String
+  actorId               String
+  targetPlatform        String
+  sdkContractVersion    String
+  verifiedOidcSub       String
+  verifiedOidcIssuer    String
+  integratedReposJson   Json
+  standalonePreserved   Boolean  @default(true)
+  claimDigestHex        String
+  status                String
+  degradedFallback      Boolean  @default(false)
+  cloudEventId          String
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, targetPlatform])
+  @@map("fmgmake_platform_integration_claims_f40")
+}
