@@ -1,0 +1,22 @@
+// R22-F77 (PR #118) Production Prisma Model
+
+model FmgMakeMobileSdkReleaseF77 {
+  id                   String   @id @default(cuid())
+  tenantId             String
+  releaseKey           String
+  platform             String
+  sdkVersion           String
+  bundleSizeKb         Float
+  crashFreeRate        Float
+  offlineQueueEnabled  Boolean  @default(true)
+  budgetPassed         Boolean
+  releaseSignatureHmac String
+  degraded             Boolean  @default(false)
+  createdBy            String
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@unique([tenantId, releaseKey])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_mobile_sdk_releases_f77")
+}
