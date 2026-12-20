@@ -1,12 +1,14 @@
 /* FMGMake Offline-First PWA Service Worker (R22-F34 / PR #75) */
-const SW_CACHE_VERSION = "fmgmake-shell-v1";
-const SHELL_ASSETS = ["/", "/fmgmake-manifest.webmanifest"];
+const CACHE_PREFIX = "fmgmake-shell-";
+const SW_CACHE_VERSION = CACHE_PREFIX + "v2";
+const MANIFEST = "/fmgmake-manifest.webmanifest";
 
+// The root URL can resolve to a signed-in workspace. Only pre-cache public assets.
 self.addEventListener("install", (event) => {
   event.waitUntil(
     caches
       .open(SW_CACHE_VERSION)
-      .then((cache) => cache.addAll(SHELL_ASSETS))
+      .then((cache) => cache.add(MANIFEST))
       .then(() => self.skipWaiting())
   );
 });
@@ -16,44 +18,67 @@ self.addEventListener("activate", (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((key) => key !== SW_CACHE_VERSION).map((key) => caches.delete(key)))
+        Promise.all(
+          keys
+            .filter((key) => key.startsWith(CACHE_PREFIX) && key !== SW_CACHE_VERSION)
+            .map((key) => caches.delete(key))
+        )
       )
       .then(() => self.clients.claim())
   );
 });
 
+async function publicAsset(request) {
+  const cache = await caches.open(SW_CACHE_VERSION);
+  const hit = await cache.match(request);
+  if (hit) return hit;
+  const response = await fetch(request);
+  const policy = response.headers.get("cache-control") ?? "";
+  if (response.status === 200 && !response.redirected && !/private|no-store/i.test(policy)) {
+    try {
+      await cache.put(request, response.clone());
+    } catch {
+      // Quota or Vary restrictions must not turn a successful download into a failure.
+      return response;
+    }
+  }
+  return response;
+}
+
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  if (request.method !== "GET") {
+  if (request.method !== "GET") return;
+  const url = new URL(request.url);
+  if (url.origin !== self.location.origin) return;
+  if (url.pathname.startsWith("/api/")) {
+    event.respondWith(
+      fetch(request).catch(() =>
+        Response.json(
+          { offline: true, queued: false },
+          {
+            status: 503,
+            headers: { "Cache-Control": "no-store" },
+          }
+        )
+      )
+    );
     return;
   }
-  const url = new URL(request.url);
-  if (url.pathname.startsWith("/api/")) {
+  if (request.mode === "navigate") {
     event.respondWith(
       fetch(request).catch(
         () =>
-          new Response(JSON.stringify({ offline: true, queued: true }), {
+          new Response("FmgMake is offline. Reconnect and reload this page.", {
             status: 503,
-            headers: { "Content-Type": "application/json", "Cache-Control": "no-store" },
+            headers: { "Content-Type": "text/plain; charset=utf-8", "Cache-Control": "no-store" },
           })
       )
     );
     return;
   }
-  event.respondWith(
-    caches.match(request).then((cached) => {
-      if (cached) {
-        return cached;
-      }
-      return fetch(request).then((response) => {
-        if (response.ok) {
-          const clone = response.clone();
-          void caches.open(SW_CACHE_VERSION).then((cache) => cache.put(request, clone));
-        }
-        return response;
-      });
-    })
-  );
+  if (url.pathname === MANIFEST || url.pathname.startsWith("/_next/static/")) {
+    event.respondWith(publicAsset(request));
+  }
 });
 
 self.addEventListener("push", (event) => {
