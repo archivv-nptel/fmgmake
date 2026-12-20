@@ -1,9 +1,9 @@
 {
+  "background_color": "#0f172a",
+  "display": "standalone",
   "name": "FMGMake Offline Workspace",
+  "orientation": "portrait-primary",
   "short_name": "FMGMake",
   "start_url": "/",
-  "display": "standalone",
-  "background_color": "#0f172a",
-  "theme_color": "#2563eb",
-  "orientation": "portrait-primary"
+  "theme_color": "#2563eb"
 }
