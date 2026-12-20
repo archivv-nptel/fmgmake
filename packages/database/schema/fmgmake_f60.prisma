@@ -1,0 +1,24 @@
+// R22-F60 (PR #101) Production Prisma Model
+
+model FmgMakePaymentDepositHandoffF60 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  submissionKey       String
+  currency            String   @default("USD")
+  amountCents         Int
+  depositPercent      Int      @default(100)
+  chargeCents         Int
+  paymentStatus       String
+  r20SessionId        String
+  handoffSignatureHmac String
+  partialSaveUrl      String?
+  pciScopeZero        Boolean  @default(true)
+  degraded            Boolean  @default(false)
+  createdBy           String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([tenantId, submissionKey])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_payment_deposit_handoffs_f60")
+}
