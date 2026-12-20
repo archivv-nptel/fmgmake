@@ -11,6 +11,10 @@ pdb:
   enabled: false
 # Leave CPU headroom for the replacement web Pod during a one-node RollingUpdate.
 deployment:
+  image:
+    repository: fmgmake-web
+    tag: envoy-kind
+    pullPolicy: Never
   resources:
     requests:
       cpu: 100m

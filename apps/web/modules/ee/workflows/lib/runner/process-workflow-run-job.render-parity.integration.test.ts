@@ -341,11 +341,11 @@ describe("processWorkflowRunJob — send_email Follow-Ups render parity (integra
       await processWorkflowRunJob(jobData, baseContext);
 
       const html = capturedMessage().html ?? "";
-      // Full HTML document (react-email <Html> root) with table layout + Formbricks branded footer.
+      // Full HTML document (react-email <Html> root) with table layout + FmgMake branded footer.
       expect(html).toMatch(/<!doctype html/i);
       expect(html).toMatch(/<html/i);
       expect(html).toMatch(/<table/i);
-      expect(html).toContain("This email was sent via Formbricks."); // branded footer (emails.email_template_text_1)
+      expect(html).toContain("This email was sent via FmgMake."); // branded footer (emails.email_template_text_1)
       // It is emphatically NOT just the raw body paragraph.
       expect(html).not.toBe(`<p>Hi ${RESPONDENT_NAME}, thanks!</p>`);
       expect(html.length).toBeGreaterThan(500);

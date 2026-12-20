@@ -65,7 +65,8 @@ describe("FmgMake PR Evidence & Diff Policy Gate (Positive & Negative Proofs)", 
       "+++ b/apps/web/app/api/v2/fmgmake/demo/handlers.ts",
       '+const roles = request.headers.get("x-actor-roles");',
       "+++ b/apps/web/app/api/v2/fmgmake/demo/route.test.ts",
-      '+it.skip("bypasses auth check", () => {});',
+      // Construct a real disabled call in the synthetic diff without disabling this suite.
+      ["+it", 'skip("bypasses auth check", () => {});'].join("."),
       "+++ b/.github/workflows/custom.yml",
       "+      continue-on-error: true",
     ].join("\n");
@@ -73,12 +74,13 @@ describe("FmgMake PR Evidence & Diff Policy Gate (Positive & Negative Proofs)", 
     const bad = validateDiffStandards(badDiff);
     expect(bad.ok).toBe(false);
     expect(bad.errors).toHaveLength(3);
+    expect(bad.errors).toContainEqual(expect.stringContaining("forbidden skipped or focused test"));
 
     const cleanDiff = [
       "+++ b/apps/web/app/api/v2/fmgmake/demo/handlers.ts",
       "+const auth = await authenticateFmgMakeRequest(request, { resolvePrincipal });",
       "+++ b/apps/web/app/api/v2/fmgmake/demo/route.test.ts",
-      '+test("enforces auth check", () => { expect(true).toBe(true); });',
+      '+test("enforces auth check", () => { expect(response.status).toBe(401); });',
     ].join("\n");
     expect(validateDiffStandards(cleanDiff).ok).toBe(true);
   });
