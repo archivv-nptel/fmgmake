@@ -1,0 +1,18 @@
+// R22-F22 (PR #63) Production Prisma Model
+
+model FmgMakeCollabCrdtSnapshotF22 {
+  id               String   @id @default(cuid())
+  tenantId         String
+  documentId       String
+  version          Int      @default(1)
+  stateVectorHash  String
+  deltaPayloadJson String
+  activeEditors    Int      @default(1)
+  cloudEventId     String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([tenantId, documentId])
+  @@index([tenantId, updatedAt])
+  @@map("fmgmake_collab_crdt_snapshots_f22")
+}
