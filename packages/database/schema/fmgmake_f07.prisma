@@ -1,0 +1,18 @@
+// R22-F07 (PR #48) Production Prisma Model
+
+model FmgMakeConsentRecord {
+  id             String   @id @default(cuid())
+  tenantId       String
+  subjectToken   String
+  policyVersion  String
+  status         String   @default("granted")
+  encryptedBlob  String
+  ivHex          String
+  idempotencyKey String
+  auditChecksum  String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, subjectToken, status])
+}
