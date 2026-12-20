@@ -1,0 +1,22 @@
+// R22-F45 (PR #86) Production Prisma Model
+
+model FmgMakeConversationalSessionF45 {
+  id                     String   @id @default(cuid())
+  tenantId               String
+  actorId                String
+  respondentId           String
+  formId                 String
+  slotKey                String
+  turnCount              Int
+  parsedValue            String?
+  fsmState               String
+  fallbackStructured     Boolean  @default(false)
+  sessionDigestHex       String
+  cloudEventId           String
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, respondentId])
+  @@map("fmgmake_conversational_form_sessions_f45")
+}
