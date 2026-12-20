@@ -1,0 +1,22 @@
+// R22-F46 (PR #87) Production Prisma Model
+
+model FmgMakeEsignEnvelopeF46 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  actorId             String
+  formId              String
+  submissionId        String
+  signersJson         Json
+  documentSha256Hex   String
+  sealSignatureHex    String
+  complianceProfile   String
+  outboxStatus        String
+  degradedFallback    Boolean  @default(false)
+  cloudEventId        String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, submissionId])
+  @@map("fmgmake_esign_envelopes_f46")
+}
