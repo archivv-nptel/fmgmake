@@ -1,0 +1,25 @@
+// R22-F67 (PR #108) Production Prisma Model
+
+model FmgMakeMediaConsentClipF67 {
+  id                     String   @id @default(cuid())
+  tenantId               String
+  clipKey                String
+  mediaType              String
+  fileSizeBytes          Int
+  resolutionHeight       Int?
+  compressionProfile     String
+  compressedApplied      Boolean  @default(false)
+  consentGranted         Boolean
+  encryptedConsentCipher String
+  encryptedConsentIv     String
+  transcriptStatus       String
+  r24SearchableDigest    String
+  degraded               Boolean  @default(false)
+  createdBy              String
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@unique([tenantId, clipKey])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_media_consent_clips_f67")
+}
