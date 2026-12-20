@@ -1,0 +1,22 @@
+// R22-F70 (PR #111) Production Prisma Model
+
+model FmgMakeResponseQuotaF70 {
+  id               String   @id @default(cuid())
+  tenantId         String
+  quotaKey         String
+  maxQuota         Int
+  currentCount     Int      @default(0)
+  waitlistCount    Int      @default(0)
+  quotaReached     Boolean  @default(false)
+  redirectUrl      String
+  lastActionStatus String
+  digestSha256     String
+  degraded         Boolean  @default(false)
+  createdBy        String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([tenantId, quotaKey])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_response_quotas_f70")
+}
