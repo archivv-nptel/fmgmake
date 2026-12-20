@@ -1,0 +1,21 @@
+// R22-F17 (PR #58) Production Prisma Model
+
+model FmgMakeStoragePartitionCatalogF17 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  tableName       String
+  partitionKey    String
+  hashBucket      Int
+  rangeWindow     String
+  objectStoreUri  String
+  backupChecksum  String
+  estimatedRows   Int      @default(0)
+  status          String   @default("active")
+  cloudEventId    String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, tableName, partitionKey])
+  @@index([tenantId, status, rangeWindow])
+  @@map("fmgmake_storage_partition_catalog_f17")
+}
