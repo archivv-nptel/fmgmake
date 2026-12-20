@@ -1,0 +1,23 @@
+// R22-F47 (PR #88) Production Prisma Model
+
+model FmgMakeOcrPrefillJobF47 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  actorId             String
+  documentName        String
+  mimeType            String
+  payloadBytes        Int
+  ocrEngineAdapter    String
+  extractedFieldsJson Json
+  needsVerifyFields   Json
+  ephemeralScanHash   String
+  status              String
+  degradedFallback    Boolean  @default(false)
+  cloudEventId        String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, ocrEngineAdapter])
+  @@map("fmgmake_ocr_prefill_jobs_f47")
+}
