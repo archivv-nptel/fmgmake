@@ -1,0 +1,28 @@
+// R22-F02 (PR #43) Production Prisma Model
+
+model FmgMakeMicroSurvey {
+  id           String   @id @default(cuid())
+  tenantId     String
+  name         String
+  routePattern String
+  triggerType  String
+  cooldownSec  Int      @default(86400)
+  sampleRate   Float    @default(1.0)
+  active       Boolean  @default(true)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([tenantId, active])
+}
+
+model FmgMakeMicroSurveyExposure {
+  id          String   @id @default(cuid())
+  tenantId    String
+  surveyId    String
+  userId      String
+  lastShownAt DateTime
+  updatedAt   DateTime @updatedAt
+
+  @@unique([tenantId, surveyId, userId])
+  @@index([tenantId, userId])
+}
