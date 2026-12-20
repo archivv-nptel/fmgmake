@@ -1,0 +1,27 @@
+// R22-F62 (PR #103) Production Prisma Model
+
+model FmgMakeLongitudinalDiffF62 {
+  id                   String   @id @default(cuid())
+  tenantId             String
+  patientKey           String
+  instrument           String
+  baselineScore        Float
+  day30Score           Float?
+  day90Score           Float?
+  day30Delta           Float?
+  day90Delta           Float?
+  dropoutDetected      Boolean  @default(false)
+  r25ReminderScheduled Boolean  @default(false)
+  encryptedNotesCipher String
+  encryptedNotesIv     String
+  hipaaBaaEnforced     Boolean  @default(true)
+  digestSha256         String
+  degraded             Boolean  @default(false)
+  createdBy            String
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@unique([tenantId, patientKey, instrument])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_longitudinal_diffs_f62")
+}
