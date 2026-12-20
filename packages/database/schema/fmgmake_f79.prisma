@@ -1,0 +1,21 @@
+// R22-F79 (PR #120) Production Prisma Model
+
+model FmgMakeOpenWeightModelF79 {
+  id                String   @id @default(cuid())
+  tenantId          String
+  profileKey        String
+  tier              String
+  modelId           String
+  weightLicense     String
+  licenseAudited    Boolean
+  estCostPer100kUsd Float
+  manifestSha256    String
+  degraded          Boolean  @default(false)
+  createdBy         String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([tenantId, profileKey])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_open_weight_models_f79")
+}
