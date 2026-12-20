@@ -1,0 +1,17 @@
+// R22-F24 (PR #65) Production Prisma Model
+
+model FmgMakeDocumentExportJobF24 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  templateId     String
+  format         String   @default("pdf/a")
+  payloadJson    String
+  renderedDigest String
+  status         String   @default("completed")
+  cloudEventId   String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([tenantId, templateId, status])
+  @@map("fmgmake_document_export_jobs_f24")
+}
