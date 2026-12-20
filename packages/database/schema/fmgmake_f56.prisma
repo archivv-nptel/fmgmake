@@ -1,0 +1,22 @@
+// R22-F56 (PR #97) Production Prisma Model
+
+model FmgMakeCustomDomainHubF56 {
+  id                   String   @id @default(cuid())
+  tenantId             String
+  hostname             String
+  brandName            String
+  hidePlatformBranding Boolean  @default(true)
+  cookieName           String
+  dnsVerified          Boolean  @default(false)
+  txtVerificationToken String
+  verificationGuide    String
+  tlsStatus            String
+  degraded             Boolean  @default(false)
+  createdBy            String
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@unique([tenantId, hostname])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_custom_domain_hubs_f56")
+}
