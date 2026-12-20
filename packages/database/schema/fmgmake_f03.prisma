@@ -1,0 +1,15 @@
+// R22-F03 (PR #44) Production Prisma Model
+
+model FmgMakeProbingSession {
+  id           String   @id @default(cuid())
+  tenantId     String
+  surveyId     String
+  respondentId String
+  version      Int      @default(1)
+  status       String   @default("active")
+  turnsJson    Json
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([tenantId, surveyId, status])
+}
