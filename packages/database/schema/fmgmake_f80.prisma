@@ -1,0 +1,21 @@
+// R22-F80 (PR #121) Production Prisma Model
+
+model FmgMakeAutonomousNlRunF80 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  runKey         String
+  nlBrief        String
+  toolsJson      Json
+  status         String
+  hitlApproved   Boolean  @default(false)
+  guardrailsJson Json
+  executionHmac  String
+  degraded       Boolean  @default(false)
+  createdBy      String
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, runKey])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_autonomous_nl_runs_f80")
+}
