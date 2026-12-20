@@ -1,0 +1,23 @@
+// R22-F76 (PR #117) Production Prisma Model
+
+model FmgMakeFatigueWindowF76 {
+  id                 String   @id @default(cuid())
+  tenantId           String
+  respondentKey      String
+  optedOut           Boolean  @default(false)
+  coldStartApplied   Boolean  @default(false)
+  cooldownHours      Int
+  optimalSendHourUtc Int
+  fatigueScore       Float
+  eligibleToSend     Boolean
+  decisionReason     String
+  auditDigestSha256  String
+  degraded           Boolean  @default(false)
+  createdBy          String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@unique([tenantId, respondentKey])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_fatigue_windows_f76")
+}
