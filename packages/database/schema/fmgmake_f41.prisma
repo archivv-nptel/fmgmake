@@ -1,0 +1,23 @@
+// R22-F41 (PR #82) Production Prisma Model
+
+model FmgMakeNpsDriverRunF41 {
+  id                     String   @id @default(cuid())
+  tenantId               String
+  actorId                String
+  runId                  String
+  surveyId               String
+  sampleSize             Int
+  rSquared               Float
+  smallSampleWarning     Boolean  @default(false)
+  driverWeightsJson      Json
+  narrativeSummary       String
+  digestHex              String
+  status                 String
+  cloudEventId           String
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@unique([tenantId, runId])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_nps_driver_runs_f41")
+}
