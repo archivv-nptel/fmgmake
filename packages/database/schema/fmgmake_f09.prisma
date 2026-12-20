@@ -1,0 +1,16 @@
+// R22-F09 (PR #50) Production Prisma Model
+
+model FmgMakeReliabilityOutbox {
+  id             String   @id @default(cuid())
+  tenantId       String
+  eventType      String
+  payloadJson    Json
+  idempotencyKey String
+  status         String   @default("pending")
+  attempts       Int      @default(0)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status])
+}
