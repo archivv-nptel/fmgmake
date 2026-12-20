@@ -1,0 +1,22 @@
+// R22-F71 (PR #112) Production Prisma Model
+
+model FmgMakeTranslationQaF71 {
+  id                       String   @id @default(cuid())
+  tenantId                 String
+  surveyLocaleKey          String
+  sourceLocale             String
+  targetLocale             String
+  semanticParityScore      Float
+  parityPassed             Boolean
+  likertScaleDriftDetected Boolean  @default(false)
+  glossaryTermsJson        Json
+  localePinnedSha256       String
+  degraded                 Boolean  @default(false)
+  createdBy                String
+  createdAt                DateTime @default(now())
+  updatedAt                DateTime @updatedAt
+
+  @@unique([tenantId, surveyLocaleKey])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_translation_qas_f71")
+}
