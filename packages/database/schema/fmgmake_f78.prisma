@@ -1,0 +1,22 @@
+// R22-F78 (PR #119) Production Prisma Model
+
+model FmgMakeUnifiedXmSyncF78 {
+  id                 String   @id @default(cuid())
+  tenantId           String
+  syncKey            String
+  pillar             String
+  eventType          String
+  targetsJson        Json
+  syncMode           String
+  hipaaEnforced      Boolean
+  rebacVerified      Boolean
+  spineSignatureHmac String
+  degraded           Boolean  @default(false)
+  createdBy          String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@unique([tenantId, syncKey])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_unified_xm_syncs_f78")
+}
