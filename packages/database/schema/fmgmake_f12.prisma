@@ -1,0 +1,22 @@
+// R22-F12 (PR #53) Production Prisma Model
+
+model FmgMakeMcpToolInvocationF12 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  toolName            String
+  schemaVersion       String
+  inputHash           String
+  inputPayloadJson    String
+  capabilityTokenHash String
+  requiresApproval    Boolean  @default(false)
+  status              String   @default("executed")
+  approvedBy          String?
+  outputPayloadJson   String?
+  cloudEventId        String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([tenantId, toolName, status])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_mcp_tool_invocations_f12")
+}
