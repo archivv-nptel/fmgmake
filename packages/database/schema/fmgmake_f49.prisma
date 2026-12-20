@@ -1,0 +1,22 @@
+// R22-F49 (PR #90) Production Prisma Model
+
+model FmgMakeExPulseRollupF49 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  actorId             String
+  teamUnitId          String
+  effectiveUnitId     String
+  respondentCount     Int
+  rolledUpToParent    Boolean  @default(false)
+  avgEngagementScore  Float
+  encryptedNotesB64   String
+  anonymityDigestHex  String
+  status              String
+  cloudEventId        String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, effectiveUnitId])
+  @@map("fmgmake_ex_pulse_rollups_f49")
+}
