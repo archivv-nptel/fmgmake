@@ -1,0 +1,25 @@
+// R22-F04 (PR #45) Production Prisma Model
+
+model FmgMakeSentimentResponse {
+  id           String   @id @default(cuid())
+  tenantId     String
+  themeKey     String
+  score        Float
+  responseText String?
+  createdAt    DateTime @default(now())
+
+  @@index([tenantId, themeKey])
+}
+
+model FmgMakeSentimentCluster {
+  id            String   @id @default(cuid())
+  tenantId      String
+  themeKey      String
+  polarity      String
+  responseCount Int      @default(0)
+  avgScore      Float    @default(0)
+  updatedAt     DateTime @updatedAt
+
+  @@unique([tenantId, themeKey])
+  @@index([tenantId, polarity])
+}
