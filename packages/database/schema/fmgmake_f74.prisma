@@ -1,0 +1,21 @@
+// R22-F74 (PR #115) Production Prisma Model
+
+model FmgMakeAirGapBundleF74 {
+  id                   String   @id @default(cuid())
+  tenantId             String
+  bundleKey            String
+  helmChartVersion     String
+  localR38Endpoint     String
+  zeroExternalEgress   Boolean  @default(true)
+  offlineLicenseValid  Boolean
+  licenseSignatureHmac String
+  manifestSha256       String
+  degraded             Boolean  @default(false)
+  createdBy            String
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@unique([tenantId, bundleKey])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_air_gap_bundles_f74")
+}
