@@ -1,0 +1,23 @@
+// R22-F58 (PR #99) Production Prisma Model
+
+model FmgMakeVocIngestRecordF58 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  sourceChannel       String
+  externalId          String
+  normalizedScore100  Float
+  canonicalBody       String
+  authorHandle        String
+  schemaDriftAdapted  Boolean  @default(false)
+  sourceAttribution   String
+  dedupeDigestSha256  String
+  r38R24EnvelopeJson  Json
+  degraded            Boolean  @default(false)
+  createdBy           String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([tenantId, sourceChannel, externalId])
+  @@index([tenantId, sourceChannel, createdAt])
+  @@map("fmgmake_voc_ingest_records_f58")
+}
