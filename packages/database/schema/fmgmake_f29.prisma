@@ -1,0 +1,24 @@
+// R22-F29 (PR #70) Production Prisma Model
+
+model FmgMakeAudioMediaSessionF29 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  actorId             String
+  mode                String
+  languageCode        String
+  voiceProfile        String
+  codec               String
+  vadEndpointMs       Int
+  ttfaLatencyMs       Int
+  chunkCount          Int
+  commandIntent       String?
+  streamChecksumHex   String
+  status              String
+  cloudEventId        String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, languageCode])
+  @@map("fmgmake_audio_media_sessions_f29")
+}
