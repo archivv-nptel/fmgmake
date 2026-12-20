@@ -1,0 +1,22 @@
+// R22-F66 (PR #107) Production Prisma Model
+
+model FmgMakePipingMathEvalF66 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  formulaKey          String
+  expression          String
+  pipedTemplate       String
+  renderedText        String
+  numericResult       Float?
+  safeFallbackApplied Boolean  @default(false)
+  guardReason         String?
+  digestSha256        String
+  degraded            Boolean  @default(false)
+  createdBy           String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([tenantId, formulaKey])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_piping_math_evals_f66")
+}
