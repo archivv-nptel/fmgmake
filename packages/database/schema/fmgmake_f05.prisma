@@ -1,0 +1,15 @@
+// R22-F05 (PR #46) Production Prisma Model
+
+model FmgMakeBranchingDag {
+  id         String   @id @default(cuid())
+  tenantId   String
+  dagId      String
+  nodesJson  Json
+  edgesJson  Json
+  policyHash String
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([tenantId, dagId])
+  @@index([tenantId])
+}
