@@ -1,0 +1,23 @@
+// R22-F39 (PR #80) Production Prisma Model
+
+model FmgMakeDesktopVaultSyncF39 {
+  id                    String   @id @default(cuid())
+  tenantId              String
+  actorId               String
+  kioskDeviceId         String
+  osPlatform            String
+  kioskAutoResetSec     Int
+  vaultCipherB64        String
+  deltaCursorSeq        Int
+  conflictCount         Int
+  vaultChecksumHex      String
+  status                String
+  degradedFallback      Boolean  @default(false)
+  cloudEventId          String
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, kioskDeviceId])
+  @@map("fmgmake_desktop_vault_sync_f39")
+}
