@@ -1,0 +1,21 @@
+// R22-F72 (PR #113) Production Prisma Model
+
+model FmgMakeTrustBoardF72 {
+  id                   String   @id @default(cuid())
+  tenantId             String
+  boardSlug            String
+  title                String
+  publishedItemsJson   Json
+  piiRedactionCount    Int      @default(0)
+  manualApprovalPassed Boolean  @default(true)
+  zeroPiiVerified      Boolean  @default(true)
+  boardDigestSha256    String
+  degraded             Boolean  @default(false)
+  createdBy            String
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@unique([tenantId, boardSlug])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_trust_boards_f72")
+}
