@@ -1,0 +1,20 @@
+// R22-F50 (PR #91) Production Prisma Model
+
+model FmgMakeMaxDiffStudyF50 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  actorId             String
+  studyId             String
+  taskCount           Int
+  utilityScoresJson   Json
+  calcLatencyMs       Int
+  studyDigestHex      String
+  status              String
+  cloudEventId        String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, studyId])
+  @@map("fmgmake_maxdiff_studies_f50")
+}
