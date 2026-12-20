@@ -1,0 +1,28 @@
+// R22-F08 (PR #49) Production Prisma Model
+
+model FmgMakeWebhookEndpoint {
+  id             String   @id @default(cuid())
+  tenantId       String
+  targetUrl      String
+  eventTypesJson Json
+  secretCipher   String
+  secretIvHex    String
+  secretKeyId    String
+  active         Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([tenantId, active])
+}
+
+model FmgMakeWebhookDelivery {
+  id              String   @id @default(cuid())
+  tenantId        String
+  endpointId      String
+  eventType       String
+  status          String   @default("signed")
+  signatureHeader String
+  createdAt       DateTime @default(now())
+
+  @@index([tenantId, endpointId, createdAt])
+}
