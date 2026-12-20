@@ -1,0 +1,22 @@
+// R22-F48 (PR #89) Production Prisma Model
+
+model FmgMakeB2bHealthRollupF48 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  actorId             String
+  accountDomain       String
+  accountId           String
+  matchedByFallback   Boolean  @default(false)
+  respondentCount     Int
+  weightedNpsScore    Float
+  healthBand          String
+  r26SyncDigestHex    String
+  status              String
+  cloudEventId        String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, accountDomain])
+  @@map("fmgmake_b2b_health_rollups_f48")
+}
