@@ -21,3 +21,7 @@ For the time being, we don't have the capacity to properly facilitate community 
 If you spot a feature that isn't part of our official plan but could propel Formbricks forward, don't hesitate. Raise it as an enhancement issue, and let us know you're ready to take the lead. We'll be quick to respond.
 
 Together, let's craft the future of Formbricks, making it better, bolder, and more brilliant! 🚀🧱🌟
+
+## Mandatory Verification & Pull Request Standard
+
+All contributors (human and AI) must follow [`docs/engineering/verification.md`](docs/engineering/verification.md) and fill out `.github/pull_request_template.md` completely with acceptance evidence, exact verification commands, before/after negative-case proof, and all required checklist items. See [`docs/engineering/controls.md`](docs/engineering/controls.md) for the `FmgMake Policy` and `FmgMake Verification Gate` checks and [`docs/engineering/incidents.md`](docs/engineering/incidents.md) for past defect postmortems.

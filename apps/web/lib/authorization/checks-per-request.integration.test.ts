@@ -1,4 +1,4 @@
-import { beforeAll, describe, expect, test } from "vitest";
+import { afterAll, beforeAll, describe, expect, test } from "vitest";
 import { prisma } from "@formbricks/database";
 import { synchronizeAuthzedIntegrationFixture } from "@/integration/authzed";
 import { resetDb } from "@/integration/reset-db";
@@ -56,6 +56,12 @@ beforeAll(async () => {
 }, 120_000);
 
 describe("survey list authorization amplification, against a real database", () => {
+  // The next fixture synchronizes the entire graph. Deleting the 3,000 owner surveys
+  // would enqueue more events. Reset the isolated database and its outbox together.
+  afterAll(async () => {
+    await resetDb();
+  });
+
   test.each(SURVEY_COUNTS)(
     "fetching a workspace's surveys costs exactly one check, with %d surveys present",
     async (surveyCount) => {
