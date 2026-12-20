@@ -1,0 +1,21 @@
+// R22-F44 (PR #85) Production Prisma Model
+
+model FmgMakeFairVolumeLedgerF44 {
+  id                     String   @id @default(cuid())
+  tenantId               String
+  actorId                String
+  billingPeriod          String
+  submittedResponses     Int
+  botFilteredResponses   Int
+  billableResponses      Int
+  mtuTaxCharged          Int      @default(0)
+  ledgerDigestHex        String
+  status                 String
+  cloudEventId           String
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, billingPeriod])
+  @@map("fmgmake_fair_volume_ledger_f44")
+}
