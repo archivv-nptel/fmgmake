@@ -1,0 +1,19 @@
+// R22-F23 (PR #64) Production Prisma Model
+
+model FmgMakeReportScheduleF23 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  dashboardId     String
+  scheduleName    String
+  cronExpr        String
+  embedJwtId      String?
+  embedExpiresAt  DateTime?
+  tokenHmac       String
+  status          String   @default("active")
+  cloudEventId    String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@index([tenantId, dashboardId, status])
+  @@map("fmgmake_report_schedules_f23")
+}
