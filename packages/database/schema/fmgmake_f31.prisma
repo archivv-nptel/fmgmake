@@ -1,0 +1,23 @@
+// R22-F31 (PR #72) Production Prisma Model
+
+model FmgMakeDeploymentReleaseMetaF31 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  actorId             String
+  releaseVersion      String
+  helmChartName       String
+  targetCluster       String
+  airGappedRegistry   String
+  imageDigestsJson    Json
+  bundleSignatureHex  String
+  reconciliationState String
+  bootEstimateSec     Int
+  degradedFallback    Boolean  @default(false)
+  cloudEventId        String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, releaseVersion])
+  @@map("fmgmake_deployment_release_meta_f31")
+}
