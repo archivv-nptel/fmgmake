@@ -1,0 +1,23 @@
+// R22-F35 (PR #76) Production Prisma Model
+
+model FmgMakeAutonomousAgentRunF35 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  actorId             String
+  domainGoal          String
+  maxSteps            Int
+  executedSteps       Int
+  stateGraphJson      Json
+  terminationReason   String
+  spinUpLatencyMs     Int
+  traceHashHex        String
+  status              String
+  degradedFallback    Boolean  @default(false)
+  cloudEventId        String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, status])
+  @@map("fmgmake_autonomous_agent_runs_f35")
+}
