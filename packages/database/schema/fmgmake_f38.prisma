@@ -1,0 +1,21 @@
+// R22-F38 (PR #79) Production Prisma Model
+
+model FmgMakeStandaloneWebWorkspaceF38 {
+  id                      String   @id @default(cuid())
+  tenantId                String
+  actorId                 String
+  workspaceSlug           String
+  enabledRoutesJson       Json
+  onboardingCompletedPct  Int
+  commandPaletteCount     Int
+  standaloneModeOnly      Boolean  @default(true)
+  configDigestHex         String
+  status                  String
+  cloudEventId            String
+  createdAt               DateTime @default(now())
+  updatedAt               DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, workspaceSlug])
+  @@map("fmgmake_standalone_web_workspace_f38")
+}
