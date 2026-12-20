@@ -1,0 +1,20 @@
+// R22-F19 (PR #60) Production Prisma Model
+
+model FmgMakeOnboardingProgressF19 {
+  id                 String   @id @default(cuid())
+  tenantId           String
+  userId             String
+  currentStep        String   @default("welcome")
+  selectedTemplateId String?
+  importSource       String?
+  importedItemsCount Int      @default(0)
+  normalizedJson     String   @default("{}")
+  completed          Boolean  @default(false)
+  cloudEventId       String
+  createdAt          DateTime @default(now())
+  updatedAt          DateTime @updatedAt
+
+  @@unique([tenantId, userId])
+  @@index([tenantId, currentStep])
+  @@map("fmgmake_onboarding_progress_f19")
+}
