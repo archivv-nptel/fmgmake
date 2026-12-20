@@ -1,0 +1,21 @@
+// R22-F61 (PR #102) Production Prisma Model
+
+model FmgMakeReviewNudgeF61 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  campaignKey         String
+  targetPlatform      String
+  deepLinkUrl         String
+  promptCopy          String
+  ftcNonGatedCompliant Boolean @default(true)
+  neutralWordingPassed Boolean @default(true)
+  trackingSigHmac     String
+  degraded            Boolean  @default(false)
+  createdBy           String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([tenantId, campaignKey])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_review_nudges_f61")
+}
