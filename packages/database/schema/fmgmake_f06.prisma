@@ -1,0 +1,15 @@
+// R22-F06 (PR #47) Production Prisma Model
+
+model FmgMakeAmpPollVote {
+  id             String   @id @default(cuid())
+  tenantId       String
+  pollId         String
+  optionId       String
+  voterHash      String
+  idempotencyKey String
+  auditChecksum  String
+  createdAt      DateTime @default(now())
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, pollId])
+}
