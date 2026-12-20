@@ -1,0 +1,22 @@
+// R22-F55 (PR #96) Production Prisma Model
+
+model FmgMakePiiScrubRecordF55 {
+  id                   String   @id @default(cuid())
+  tenantId             String
+  responseKey          String
+  scrubbedText         String
+  redactionCount       Int
+  redactedTypesJson    Json
+  encryptedVaultCipher String
+  encryptedVaultIv     String
+  scrubDigestSha256    String
+  reversibleEnabled    Boolean  @default(true)
+  degraded             Boolean  @default(false)
+  createdBy            String
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@unique([tenantId, responseKey])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_pii_scrub_records_f55")
+}
