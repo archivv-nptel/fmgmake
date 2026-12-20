@@ -1,0 +1,20 @@
+// R22-F11 (PR #52) Production Prisma Model
+
+model FmgMakeTelemetrySloWindowF11 {
+  id            String   @id @default(cuid())
+  tenantId      String
+  serviceName   String
+  traceId       String
+  latencyMs     Int
+  isError       Boolean  @default(false)
+  costUsdMicros Int      @default(0)
+  sampled       Boolean  @default(true)
+  samplingReason String
+  digestHmac    String
+  cloudEventId  String
+  createdAt     DateTime @default(now())
+
+  @@unique([tenantId, traceId])
+  @@index([tenantId, serviceName, createdAt])
+  @@map("fmgmake_telemetry_slo_windows_f11")
+}
