@@ -1,0 +1,21 @@
+// R22-F20 (PR #61) Production Prisma Model
+
+model FmgMakeBillingEntitlementF20 {
+  id               String   @id @default(cuid())
+  tenantId         String
+  planTier         String   @default("free")
+  billingWindow    String
+  monthlyQuota     Int      @default(1000)
+  usedUnits        Int      @default(0)
+  overageUnits     Int      @default(0)
+  stripeCustomerId String?
+  entitlementHmac  String
+  status           String   @default("active")
+  cloudEventId     String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([tenantId, billingWindow])
+  @@index([tenantId, planTier, status])
+  @@map("fmgmake_billing_entitlements_f20")
+}
