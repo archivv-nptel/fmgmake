@@ -1,0 +1,23 @@
+// R22-F34 (PR #75) Production Prisma Model
+
+model FmgMakeMobileSyncCursorF34 {
+  id                     String   @id @default(cuid())
+  tenantId               String
+  actorId                String
+  deviceId               String
+  syncCursorSeq          Int
+  appliedMutationsCount  Int
+  encryptedPushSubB64    String?
+  serviceWorkerVersion   String
+  offlineQueueDepth      Int
+  cursorDigestHex        String
+  status                 String
+  degradedFallback       Boolean  @default(false)
+  cloudEventId           String
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, deviceId])
+  @@map("fmgmake_mobile_sync_cursors_f34")
+}
