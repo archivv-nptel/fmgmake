@@ -1,0 +1,19 @@
+// R22-F16 (PR #57) Production Prisma Model
+
+model FmgMakeApiKeyGrantF16 {
+  id           String   @id @default(cuid())
+  tenantId     String
+  grantName    String
+  keyPrefix    String
+  keyHash      String   @unique
+  scopesJson   String
+  sdkTarget    String   @default("typescript")
+  contractVer  String   @default("v1.0.0")
+  revoked      Boolean  @default(false)
+  cloudEventId String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([tenantId, revoked, createdAt])
+  @@map("fmgmake_api_key_grants_f16")
+}
