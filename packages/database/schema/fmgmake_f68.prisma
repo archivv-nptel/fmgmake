@@ -1,0 +1,22 @@
+// R22-F68 (PR #109) Production Prisma Model
+
+model FmgMakeLegalFormLockF68 {
+  id                     String   @id @default(cuid())
+  tenantId               String
+  formKey                String
+  versionNumber          Int
+  workflowState          String
+  hotfixFastTrackUsed    Boolean  @default(false)
+  r38ComplianceLint      String
+  immutableVersionSha256 String
+  legalSignoffHmac       String
+  schemaPayloadJson      Json
+  degraded               Boolean  @default(false)
+  createdBy              String
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@unique([tenantId, formKey])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_legal_form_locks_f68")
+}
