@@ -1,0 +1,21 @@
+// R22-F73 (PR #114) Production Prisma Model
+
+model FmgMakeQrSpikeBufferF73 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  eventKey            String
+  batchSize           Int
+  queueLagMs          Int
+  ingestMode          String
+  droppedCount        Int      @default(0)
+  retryScheduleMsJson Json
+  asyncReceiptHmac    String
+  degraded            Boolean  @default(false)
+  createdBy           String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([tenantId, eventKey])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_qr_spike_buffers_f73")
+}
