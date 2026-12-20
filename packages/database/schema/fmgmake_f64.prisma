@@ -1,0 +1,23 @@
+// R22-F64 (PR #105) Production Prisma Model
+
+model FmgMakeClosedLoopSlaF64 {
+  id               String   @id @default(cuid())
+  tenantId         String
+  respondentId     String
+  r21TicketId      String
+  assigneeId       String
+  ticketStatus     String
+  slaHours         Int      @default(24)
+  resurveyAllowed  Boolean
+  loopSpamBlocked  Boolean  @default(false)
+  r38DraftReply    String
+  auditDigestSha256 String
+  degraded         Boolean  @default(false)
+  createdBy        String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@index([tenantId, respondentId, createdAt])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_closed_loop_slas_f64")
+}
