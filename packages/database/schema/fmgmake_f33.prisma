@@ -1,0 +1,22 @@
+// R22-F33 (PR #74) Production Prisma Model
+
+model FmgMakeI18nOverrideBundleF33 {
+  id                   String   @id @default(cuid())
+  tenantId             String
+  actorId              String
+  localeCode           String
+  textDirection        String
+  complianceRegime     String
+  icuMessagesJson      Json
+  extractedKeyCount    Int
+  estimatedGzipBytes   Int
+  bundleHashHex        String
+  status               String
+  cloudEventId         String
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, localeCode])
+  @@map("fmgmake_i18n_override_bundles_f33")
+}
