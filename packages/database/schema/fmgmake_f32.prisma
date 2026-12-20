@@ -1,0 +1,23 @@
+// R22-F32 (PR #73) Production Prisma Model
+
+model FmgMakeInstalledExtensionF32 {
+  id                     String   @id @default(cuid())
+  tenantId               String
+  actorId                String
+  pluginId               String
+  pluginVersion          String
+  hookPoint              String
+  grantedCapabilities    Json
+  manifestSignatureHex   String
+  sandboxColdStartMs     Int
+  executionReceiptHash   String
+  status                 String
+  degradedFallback       Boolean  @default(false)
+  cloudEventId           String
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, pluginId])
+  @@map("fmgmake_installed_extensions_f32")
+}
