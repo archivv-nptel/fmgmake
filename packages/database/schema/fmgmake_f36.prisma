@@ -1,0 +1,21 @@
+// R22-F36 (PR #77) Production Prisma Model
+
+model FmgMakeRegionalShardDirectoryF36 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  actorId             String
+  homeRegion          String
+  replicaRegionsJson  Json
+  geoDnsPolicy        String
+  edgeLatencyP95Ms    Int
+  topologyDigestHex   String
+  status              String
+  degradedFallback    Boolean  @default(false)
+  cloudEventId        String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, homeRegion])
+  @@map("fmgmake_regional_shard_directory_f36")
+}
