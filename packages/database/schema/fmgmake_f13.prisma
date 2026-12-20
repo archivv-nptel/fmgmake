@@ -1,0 +1,23 @@
+// R22-F13 (PR #54) Production Prisma Model
+
+model FmgMakeCloudEventsOutboxF13 {
+  id             String   @id @default(cuid())
+  tenantId       String
+  idempotencyKey String
+  eventType      String
+  source         String
+  subject        String
+  payloadJson    String
+  signatureHmac  String
+  status         String   @default("pending")
+  attempts       Int      @default(0)
+  maxAttempts    Int      @default(3)
+  nextAttemptAt  DateTime @default(now())
+  lastError      String?
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@unique([tenantId, idempotencyKey])
+  @@index([tenantId, status, nextAttemptAt])
+  @@map("fmgmake_cloudevents_outbox_f13")
+}
