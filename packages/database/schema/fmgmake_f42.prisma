@@ -1,0 +1,22 @@
+// R22-F42 (PR #83) Production Prisma Model
+
+model FmgMakePartialSubmissionF42 {
+  id                     String   @id @default(cuid())
+  tenantId               String
+  actorId                String
+  formId                 String
+  resumeTokenHashHex     String
+  encryptedDraftB64      String
+  encryptionAlg          String   @default("aes-256-gcm")
+  currentPage            Int
+  totalPages             Int
+  expiresAt              DateTime
+  status                 String
+  cloudEventId           String
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, resumeTokenHashHex])
+  @@map("fmgmake_partial_submissions_f42")
+}
