@@ -1,0 +1,21 @@
+// R22-F69 (PR #110) Production Prisma Model
+
+model FmgMakeAgencySubOrgF69 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  subOrgSlug          String
+  clientBrandName     String
+  delegatedAdminEmail String
+  whiteLabelDomain    String
+  rlsPolicyKey        String
+  switchTokenHmac     String
+  active              Boolean  @default(true)
+  degraded            Boolean  @default(false)
+  createdBy           String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([tenantId, subOrgSlug])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_agency_sub_orgs_f69")
+}
