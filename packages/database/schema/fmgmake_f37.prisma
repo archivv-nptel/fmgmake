@@ -1,0 +1,22 @@
+// R22-F37 (PR #78) Production Prisma Model
+
+model FmgMakeEcosystemFederationLinkF37 {
+  id                    String   @id @default(cuid())
+  tenantId              String
+  actorId               String
+  partnerOrgId          String
+  datasetSlug           String
+  negotiatedCapsJson    Json
+  handshakeLatencyMs    Int
+  contractSignatureHex  String
+  eventSummary          String
+  status                String
+  degradedFallback      Boolean  @default(false)
+  cloudEventId          String
+  createdAt             DateTime @default(now())
+  updatedAt             DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, partnerOrgId])
+  @@map("fmgmake_ecosystem_federation_links_f37")
+}
