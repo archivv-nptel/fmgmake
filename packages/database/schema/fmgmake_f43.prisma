@@ -1,0 +1,22 @@
+// R22-F43 (PR #84) Production Prisma Model
+
+model FmgMakeBehavioralEventTriggerF43 {
+  id                     String   @id @default(cuid())
+  tenantId               String
+  actorId                String
+  eventName              String
+  sessionKey             String
+  surveyId               String
+  cooldownSeconds        Int
+  promptTriggered        Boolean
+  suppressionReason      String?
+  evalLatencyMs          Int
+  promptSummary          String
+  cloudEventId           String
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, sessionKey])
+  @@map("fmgmake_behavioral_event_triggers_f43")
+}
