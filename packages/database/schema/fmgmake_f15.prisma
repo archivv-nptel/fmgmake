@@ -1,0 +1,20 @@
+// R22-F15 (PR #56) Production Prisma Model
+
+model FmgMakeCiQualitySnapshotF15 {
+  id                 String   @id @default(cuid())
+  tenantId           String
+  pipelineRef        String
+  contractDriftCount Int      @default(0)
+  breakingDriftCount Int      @default(0)
+  idorProbesPassed   Int      @default(0)
+  idorProbesTotal    Int      @default(0)
+  loadP95Ms          Int      @default(0)
+  slaTargetMs        Int      @default(480000)
+  passed             Boolean  @default(false)
+  reportJson         String
+  cloudEventId       String
+  createdAt          DateTime @default(now())
+
+  @@index([tenantId, pipelineRef, createdAt])
+  @@map("fmgmake_ci_quality_snapshots_f15")
+}
