@@ -1,0 +1,25 @@
+// R22-F30 (PR #71) Production Prisma Model
+
+model FmgMakeOcrExtractionJobF30 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  actorId             String
+  attachmentName      String
+  mimeType            String
+  payloadBytes        Int
+  pageCount           Int
+  ocrEngineTier       String
+  confidenceScore     Float
+  boxesJson           Json
+  markdownTable       String
+  perPageLatencyMs    Int
+  contentHashHex      String
+  status              String
+  cloudEventId        String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([tenantId, createdAt])
+  @@index([tenantId, ocrEngineTier])
+  @@map("fmgmake_ocr_extraction_jobs_f30")
+}
