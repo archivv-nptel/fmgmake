@@ -1,0 +1,23 @@
+// R22-F54 (PR #95) Production Prisma Model
+
+model FmgMakeChurnSaveOfferF54 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  subscriptionId      String
+  cancelReason        String
+  offerCode           String
+  offerEligible       Boolean
+  abuseGuardTriggered Boolean  @default(false)
+  accepted            Boolean  @default(false)
+  r20ActionStatus     String
+  auditSealHmac       String
+  r38ReasonSummary    String
+  degraded            Boolean  @default(false)
+  createdBy           String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([tenantId, subscriptionId, createdAt])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_churn_save_offers_f54")
+}
