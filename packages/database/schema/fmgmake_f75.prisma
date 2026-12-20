@@ -1,0 +1,22 @@
+// R22-F75 (PR #116) Production Prisma Model
+
+model FmgMakeDsarErasureF75 {
+  id                   String   @id @default(cuid())
+  tenantId             String
+  requestKey           String
+  regulation           String
+  respondentHashSha256 String
+  purgedTablesJson     Json
+  purgedRecordCount    Int
+  kAnonStatsPreserved  Boolean  @default(true)
+  erasureCertHmac      String
+  degraded             Boolean  @default(false)
+  createdBy            String
+  createdAt            DateTime @default(now())
+  updatedAt            DateTime @updatedAt
+
+  @@unique([tenantId, requestKey])
+  @@index([tenantId, respondentHashSha256])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_dsar_erasures_f75")
+}
