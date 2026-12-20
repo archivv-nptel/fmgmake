@@ -1,0 +1,19 @@
+// R22-F25 (PR #66) Production Prisma Model
+
+model FmgMakeExperimentAssignmentF25 {
+  id           String   @id @default(cuid())
+  tenantId     String
+  flagKey      String
+  subjectId    String
+  bucket       Int
+  rolloutPct   Int      @default(0)
+  variant      String
+  overrideRule Boolean  @default(false)
+  cloudEventId String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@unique([tenantId, flagKey, subjectId])
+  @@index([tenantId, flagKey, variant])
+  @@map("fmgmake_experiment_assignments_f25")
+}
