@@ -1,0 +1,21 @@
+// R22-F63 (PR #104) Production Prisma Model
+
+model FmgMakeExperimentStratifiedF63 {
+  id               String   @id @default(cuid())
+  tenantId         String
+  experimentKey    String
+  samplingMode     String
+  targetQuotaPerArm Int
+  armCountsJson    Json
+  maxSkewPercent   Float
+  withinSkewBudget Boolean
+  allocationHash   String
+  degraded         Boolean  @default(false)
+  createdBy        String
+  createdAt        DateTime @default(now())
+  updatedAt        DateTime @updatedAt
+
+  @@unique([tenantId, experimentKey])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_experiment_stratified_f63")
+}
