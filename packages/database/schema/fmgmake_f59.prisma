@@ -1,0 +1,23 @@
+// R22-F59 (PR #100) Production Prisma Model
+
+model FmgMakeMatrixDragBlockF59 {
+  id                String   @id @default(cuid())
+  tenantId          String
+  blockKey          String
+  blockType         String
+  viewportWidth     Int
+  renderMode        String
+  wcagLevel         String   @default("WCAG_2_2_AA")
+  ariaKeyboardReady Boolean  @default(true)
+  rankingsJson      Json
+  aggregateJson     Json
+  digestSha256      String
+  degraded          Boolean  @default(false)
+  createdBy         String
+  createdAt         DateTime @default(now())
+  updatedAt         DateTime @updatedAt
+
+  @@unique([tenantId, blockKey])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_matrix_drag_blocks_f59")
+}
