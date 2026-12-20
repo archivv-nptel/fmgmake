@@ -1,0 +1,25 @@
+// R22-F52 (PR #93) Production Prisma Model
+
+model FmgMakePmfCohortF52 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  cohortKey           String
+  productArea         String
+  sampleSize          Int
+  veryDisappointed    Int
+  somewhatDisappointed Int
+  notDisappointed     Int
+  noLongerUse         Int
+  pmfPercent          Float
+  meetsBenchmark      Boolean
+  samplingSeedHash    String
+  r38SegmentInsight   String
+  degraded            Boolean  @default(false)
+  createdBy           String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@unique([tenantId, cohortKey])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_pmf_cohorts_f52")
+}
