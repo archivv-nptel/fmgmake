@@ -1,0 +1,26 @@
+// R22-F57 (PR #98) Production Prisma Model
+
+model FmgMakeAnomalySpikeF57 {
+  id                  String   @id @default(cuid())
+  tenantId            String
+  metricKey           String
+  sampleCount         Int
+  baselineMean        Float
+  baselineStdDev      Float
+  currentScore        Float
+  zScore              Float
+  zThreshold          Float    @default(2.5)
+  lowVolumeSuppressed Boolean  @default(false)
+  alertTriggered      Boolean  @default(false)
+  severity            String
+  r38RootCauseBrief   String
+  digestSha256        String
+  degraded            Boolean  @default(false)
+  createdBy           String
+  createdAt           DateTime @default(now())
+  updatedAt           DateTime @updatedAt
+
+  @@index([tenantId, metricKey, createdAt])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_anomaly_spikes_f57")
+}
