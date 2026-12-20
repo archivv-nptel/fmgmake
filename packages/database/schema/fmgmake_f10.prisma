@@ -1,0 +1,22 @@
+// R22-F10 (PR #51) Production Prisma Model
+
+model FmgMakeAiRoutingTrace {
+  id            String    @id @default(cuid())
+  tenantId      String
+  modelId       String
+  tokensUsed    Int
+  latencyMs     Int
+  dlpRedactions Int       @default(0)
+  deletedAt     DateTime?
+  createdAt     DateTime  @default(now())
+
+  @@index([tenantId, createdAt])
+}
+
+model FmgMakeAiTokenBudget {
+  id           String   @id @default(cuid())
+  tenantId     String   @unique
+  monthlyLimit Int
+  tokensUsed   Int      @default(0)
+  updatedAt    DateTime @updatedAt
+}
