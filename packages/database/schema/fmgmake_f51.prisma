@@ -1,0 +1,26 @@
+// R22-F51 (PR #92) Production Prisma Model
+
+model FmgMakeVanWestendorpLabF51 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  studyKey        String
+  currency        String   @default("USD")
+  sampleSize      Int
+  opp             Float
+  idp             Float
+  pmc             Float
+  pme             Float
+  optimalBandMin  Float
+  optimalBandMax  Float
+  r38Summary      String
+  responsesJson   Json
+  digestSha256    String
+  degraded        Boolean  @default(false)
+  createdBy       String
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+
+  @@unique([tenantId, studyKey])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_van_westendorp_labs_f51")
+}
