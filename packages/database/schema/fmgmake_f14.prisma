@@ -1,0 +1,33 @@
+// R22-F14 (PR #55) Production Prisma Model
+
+model FmgMakeSearchSyncCheckpointF14 {
+  id          String   @id @default(cuid())
+  tenantId    String
+  indexName   String
+  cursorToken String
+  docsIndexed Int      @default(0)
+  vectorDim   Int      @default(8)
+  rrfK        Int      @default(60)
+  status      String   @default("synced")
+  updatedAt   DateTime @updatedAt
+
+  @@unique([tenantId, indexName])
+  @@map("fmgmake_search_sync_checkpoints_f14")
+}
+
+model FmgMakeSearchDocumentF14 {
+  id            String   @id @default(cuid())
+  tenantId      String
+  indexName     String
+  externalDocId String
+  title         String
+  content       String
+  embeddingJson String
+  metadataJson  String   @default("{}")
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@unique([tenantId, indexName, externalDocId])
+  @@index([tenantId, indexName])
+  @@map("fmgmake_search_documents_f14")
+}
