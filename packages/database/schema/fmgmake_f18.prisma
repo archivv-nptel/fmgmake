@@ -1,0 +1,20 @@
+// R22-F18 (PR #59) Production Prisma Model
+
+model FmgMakeSecurityAuditLedgerF18 {
+  id              String   @id @default(cuid())
+  tenantId        String
+  vaultItemKey    String
+  actorId         String
+  relation        String
+  cipherHex       String
+  ivHex           String
+  previousChain   String
+  entryHmac       String
+  action          String
+  allowed         Boolean  @default(true)
+  cloudEventId    String
+  createdAt       DateTime @default(now())
+
+  @@index([tenantId, vaultItemKey, createdAt])
+  @@map("fmgmake_security_audit_ledger_f18")
+}
