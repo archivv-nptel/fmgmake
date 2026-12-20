@@ -1,0 +1,21 @@
+// R22-F65 (PR #106) Production Prisma Model
+
+model FmgMakeSurveyGitopsSpecF65 {
+  id                     String   @id @default(cuid())
+  tenantId               String
+  surveySlug             String
+  schemaVersion          String
+  migrationVersion       String?
+  breakingChangeDetected Boolean  @default(false)
+  diffSummaryJson        Json
+  canonicalSchemaJson    Json
+  gitAuditSha256         String
+  degraded               Boolean  @default(false)
+  createdBy              String
+  createdAt              DateTime @default(now())
+  updatedAt              DateTime @updatedAt
+
+  @@unique([tenantId, surveySlug, schemaVersion])
+  @@index([tenantId, createdAt])
+  @@map("fmgmake_survey_gitops_specs_f65")
+}
