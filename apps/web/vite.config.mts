@@ -57,6 +57,7 @@ export default defineConfig({
           name: "rsc",
           environment: "node",
           include: ["**/*.rsc.test.ts"],
+          exclude: ["node_modules/**", ".next/**", "playwright/**"],
           env: loadEnv("", process.cwd(), ""),
           setupFiles: ["./vitestSetup.rsc.ts"],
         },

@@ -1,0 +1,8 @@
+BEGIN;
+SET LOCAL lock_timeout = '5s';
+CREATE TABLE IF NOT EXISTS "RebacGraph" (
+  "tenantId" TEXT PRIMARY KEY REFERENCES "Organization"("id") ON DELETE CASCADE ON UPDATE CASCADE,
+  "tuples" TEXT[],
+  "revision" INTEGER NOT NULL DEFAULT 0
+);
+COMMIT;

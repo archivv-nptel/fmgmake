@@ -130,6 +130,144 @@ security:
   - bearerAuth: []
   - sessionAuth: []
 paths:
+  /api/v3/rebac-executions:
+    get:
+      operationId: getRebacExecutionV3
+      summary: Get an organization ReBAC checkpoint
+      description: Requires organization read access. The authenticated API key fixes the tenant. The shared graph is isolated from the application permission graph.
+      tags:
+        - V3 ReBAC
+      parameters:
+        - name: id
+          in: query
+          required: true
+          schema:
+            type: string
+            minLength: 1
+            maxLength: 128
+      responses:
+        '200':
+          description: Execution checkpoint scoped to this organization.
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+            Cache-Control:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/RebacExecution'
+        '400':
+          $ref: '#/components/responses/V3BadRequest'
+        '401':
+          $ref: '#/components/responses/V3Unauthorized'
+        '403':
+          $ref: '#/components/responses/V3Forbidden'
+        '404':
+          description: Execution not found
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '409':
+          $ref: '#/components/responses/V3Conflict'
+        '429':
+          $ref: '#/components/responses/V3TooManyRequests'
+        '500':
+          $ref: '#/components/responses/V3InternalServerError'
+      security:
+        - apiKeyAuth: []
+        - bearerAuth: []
+    post:
+      operationId: createRebacExecutionV3
+      summary: Execute a versioned ReBAC operation
+      description: Requires organization write access. The authenticated API key fixes the tenant. The shared graph is isolated from the application permission graph.
+      tags:
+        - V3 ReBAC
+      parameters:
+        - name: Idempotency-Key
+          in: header
+          required: true
+          schema:
+            type: string
+            pattern: ^[a-zA-Z0-9_.:-]{1,256}$
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/RebacExecutionRequest'
+      responses:
+        '200':
+          description: Execution checkpoint scoped to this organization.
+          headers:
+            X-Request-Id:
+              schema:
+                type: string
+            Cache-Control:
+              schema:
+                type: string
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties: false
+                required:
+                  - data
+                properties:
+                  data:
+                    $ref: '#/components/schemas/RebacExecution'
+            text/event-stream:
+              schema:
+                type: string
+                description: Progress frames and a final result or a terminal provider error.
+        '400':
+          $ref: '#/components/responses/V3BadRequest'
+        '401':
+          $ref: '#/components/responses/V3Unauthorized'
+        '403':
+          $ref: '#/components/responses/V3Forbidden'
+        '409':
+          $ref: '#/components/responses/V3Conflict'
+        '413':
+          description: Request too large
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '415':
+          description: Expected JSON
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '422':
+          description: Invalid policy or encryption metadata
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+        '429':
+          $ref: '#/components/responses/V3TooManyRequests'
+        '500':
+          $ref: '#/components/responses/V3InternalServerError'
+        '503':
+          description: Authorization service unavailable
+          content:
+            application/problem+json:
+              schema:
+                $ref: '#/components/schemas/Problem'
+      security:
+        - apiKeyAuth: []
+        - bearerAuth: []
   /api/v3/surveys:
     get:
       operationId: getSurveysV3
@@ -8828,6 +8966,433 @@ components:
         The same management API key, presented as `Authorization: Bearer <key>` instead of `x-api-key`. Equivalent in every way — same key, same workspace permissions — and offered because it is what most HTTP clients and SDK generators reach for by default.
         A **401** from any operation that accepts it carries `WWW-Authenticate: Bearer realm="formbricks"`. Session-only operations accept neither this nor `x-api-key`.
   schemas:
+    RebacExecution:
+      type: object
+      additionalProperties: false
+      required:
+        - id
+        - status
+        - auditChecksum
+        - replayed
+        - degradedFallbackUsed
+        - result
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        status:
+          type: string
+          enum:
+            - PENDING
+            - VALIDATED
+            - COMPILED
+            - EXECUTING
+            - COMPLETED
+            - DEGRADED_COMPLETED
+            - FAILED
+        auditChecksum:
+          type: string
+          pattern: ^[0-9a-f]{64}$
+        replayed:
+          type: boolean
+        degradedFallbackUsed:
+          type: boolean
+        result:
+          type:
+            - object
+            - 'null'
+          additionalProperties: true
+          description: Decision, write revision, compiled DAG, validated room metadata or health result.
+    InvalidParam:
+      type: object
+      description: |
+        Field-level validation error. `name` and `reason` are always intended for humans.
+        Optional machine-readable fields are included when the API can identify the semantic error,
+        especially for survey locale, identifier, and reference validation used by MCP and agent clients.
+      required:
+        - name
+        - reason
+      properties:
+        name:
+          type: string
+          description: Dot-path to the invalid request field.
+        reason:
+          type: string
+          description: Human-readable repair guidance.
+        code:
+          type: string
+          enum:
+            - dangling_reference
+            - document_limit_exceeded
+            - duplicate_identifier
+            - duplicate_locale
+            - excel_export_other_survey
+            - file_limit_exceeded
+            - file_type_unsupported
+            - file_unreadable
+            - forbidden_identifier
+            - immutable_answer_code
+            - immutable_identifier
+            - immutable_option_deletion
+            - immutable_option_text
+            - immutable_question_code
+            - immutable_question_type
+            - invalid_locale
+            - invalid_reference
+            - limit_exceeded
+            - missing_required_field
+            - misordered_reference
+            - missing_translation
+            - qsf_limit_exceeded
+            - qsf_not_recognized
+            - read_only_field
+            - unsupported_field
+            - unsupported_locale
+          description: |
+            Machine-readable validation category, when available.
+
+            This is the shared error shape every v3 operation returns, so it lists what the API can emit today and nothing more — `INVALID_PARAM_CODES` in `app/api/v3/lib/response.ts` is the registry, and a code absent from it is dropped before the response is built. Categories for operations that do not exist yet are added with the code that emits them, not ahead of it.
+
+            `immutable_question_code`, `immutable_answer_code`, `immutable_question_type`, `immutable_option_text` and `immutable_option_deletion` come from the published-survey lock: once a survey has left `draft` (`inProgress`, `paused` or `completed`; a scheduled survey is `paused`), question codes, answer codes, question types and option text in every language are locked, and an option, matrix row or matrix column that existed when the survey was published cannot be deleted. `name` points at the offending field (at the option list for a deletion) and `identifier` is the option id, or the element id when the option is not the subject. Adding questions and options is still allowed.
+
+            `limit_exceeded`: the field is well formed but past a limit the operation states, which `reason` names together with what to change. Chart queries use it for a date range that spans more time buckets than its granularity allows.
+
+            `qsf_not_recognized` and `qsf_limit_exceeded` come from the Qualtrics import (an internal, session-only route sharing this shape): the file is not a Qualtrics export it can read, or it is one past an import limit, which `identifier` names.
+
+            `file_type_unsupported`, `file_limit_exceeded` and `file_unreadable` come from the survey import too, about the uploaded file whatever its type: the import does not read this kind of file (`identifier` names what it recognized, if anything), the file is past an upload limit, which `identifier` names, or it is broken. A JSON file that does not parse has `identifier` `json_syntax`, and the problem's `details` give the `line` and `column` where it stops, when the parser says.
+
+            `document_limit_exceeded` comes from the survey import of a questionnaire (Word, Excel or CSV): the document is past one of the import's limits, which `identifier` names.
+
+            `excel_export_other_survey` comes from the survey import of a survey's Excel export (an internal, session-only route sharing this shape): none of the sheet's rows is a text of the survey it was exported from.
+        identifier:
+          type: string
+          description: Identifier involved in the validation failure, when available. For language errors, this can be the normalized language code.
+        referenceType:
+          type: string
+          enum:
+            - block
+            - element
+            - ending
+            - hiddenField
+            - language
+            - variable
+            - variableName
+            - recall
+          description: 'Identifier namespace involved in the validation failure. Same rule as `code`: these are the namespaces the API emits today, and more arrive with the operations that emit them.'
+        missingId:
+          type: string
+          description: Referenced id that does not exist in the submitted survey document.
+        firstUsedAt:
+          type: string
+          description: Dot-path where a duplicate identifier was first used.
+        conflictsWith:
+          type: string
+          description: Dot-path to the existing identifier that conflicts with this field.
+      additionalProperties: false
+    Problem:
+      type: object
+      description: |-
+        RFC 9457 Problem Details for HTTP APIs (`application/problem+json`). Responses typically include a machine-readable `code` field alongside `title`, `status`, `detail`, and `requestId`.
+
+        Branch on `code`, not on `detail` or `title`: `code` is stable and locale-independent, whereas `detail` is prose that may be reworded. No problem sets `type`, so per RFC 9457 §4.2.1 `title` is always the HTTP reason phrase for `status` and carries no information of its own.
+
+        Member naming is frozen as published, mixed conventions included (`requestId` alongside `invalid_params` and `details.resource_type`): renaming any of them would break every client that reads them.
+      required:
+        - title
+        - status
+        - detail
+        - requestId
+      properties:
+        type:
+          type: string
+          format: uri
+        title:
+          type: string
+        status:
+          type: integer
+        detail:
+          type: string
+        instance:
+          type: string
+        code:
+          type: string
+          enum:
+            - ai_features_not_enabled
+            - ai_generated_payload_invalid
+            - ai_instance_not_configured
+            - ai_output_too_long
+            - ai_provider_auth_failed
+            - ai_smart_tools_disabled
+            - bad_gateway
+            - bad_request
+            - chart_in_use
+            - conflict
+            - creatives_not_entitled
+            - custom_css_plan_required
+            - dashboards_plan_required
+            - forbidden
+            - internal_server_error
+            - invalid_workflow_state
+            - not_authenticated
+            - not_found
+            - payload_too_large
+            - projection_pending
+            - service_unavailable
+            - stored_survey_invalid
+            - survey_has_linked_creatives
+            - survey_not_workspace_visible
+            - too_many_requests
+            - unprocessable_content
+            - unsupported_media_type
+            - visibility_blocked_by_connections
+            - visibility_change_not_allowed
+            - visibility_not_enabled
+            - workflow_not_executable
+            - workspace_survey_limit_reached
+        requestId:
+          type: string
+        details:
+          type: object
+        invalid_params:
+          type: array
+          items:
+            $ref: '#/components/schemas/InvalidParam'
+    RebacName:
+      type: string
+      pattern: ^[a-z][a-z0-9_]{0,62}$
+    RebacObject:
+      type: object
+      properties:
+        objectType:
+          $ref: '#/components/schemas/RebacName'
+        objectId:
+          type: string
+          minLength: 1
+          maxLength: 256
+      required:
+        - objectType
+        - objectId
+      additionalProperties: false
+    RebacSubject:
+      type: object
+      properties:
+        object:
+          $ref: '#/components/schemas/RebacObject'
+        optionalRelation:
+          $ref: '#/components/schemas/RebacName'
+      required:
+        - object
+      additionalProperties: false
+    RebacRoom:
+      type: object
+      properties:
+        roomId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        tenantId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        groupId:
+          type: string
+          minLength: 1
+          maxLength: 128
+        epoch:
+          type: integer
+          minimum: 0
+          maximum: 9007199254740991
+        cipherSuite:
+          type: string
+          enum:
+            - MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519
+            - MLS_256_DHKEMX448_AES256GCM_SHA512_Ed448
+            - MLS_256_DHKEMP384_AES256GCM_SHA384_P384
+        securityMode:
+          type: string
+          enum:
+            - e2ee_required
+            - e2ee_mls_ratchet
+        treeHashSha256:
+          type: string
+          pattern: ^[a-f0-9]{64}$
+        allowDowngrade:
+          type: boolean
+          const: false
+        memberCount:
+          type: integer
+          minimum: 1
+          maximum: 9007199254740991
+      required:
+        - roomId
+        - tenantId
+        - groupId
+        - epoch
+        - cipherSuite
+        - securityMode
+        - treeHashSha256
+        - allowDowngrade
+        - memberCount
+      additionalProperties: false
+    RebacUpdate:
+      type: object
+      properties:
+        operation:
+          type: string
+          enum:
+            - touch
+            - delete
+        resource:
+          $ref: '#/components/schemas/RebacObject'
+        relation:
+          $ref: '#/components/schemas/RebacName'
+        subject:
+          $ref: '#/components/schemas/RebacSubject'
+      required:
+        - operation
+        - resource
+        - relation
+        - subject
+      additionalProperties: false
+    RebacDependency:
+      type: string
+      minLength: 1
+      maxLength: 128
+    RebacNode:
+      type: object
+      properties:
+        id:
+          type: string
+          minLength: 1
+          maxLength: 128
+        kind:
+          type: string
+          enum:
+            - definition
+            - relation
+            - permission
+            - caveat
+            - check
+        label:
+          type: string
+          minLength: 1
+          maxLength: 256
+        dependsOn:
+          maxItems: 256
+          type: array
+          items:
+            $ref: '#/components/schemas/RebacDependency'
+        attributes:
+          type: object
+          propertyNames:
+            type: string
+          additionalProperties: {}
+      required:
+        - id
+        - kind
+        - label
+        - dependsOn
+      additionalProperties: false
+    RebacExecutionRequest:
+      type: object
+      properties:
+        schemaVersion:
+          type: string
+          const: v1
+        payload:
+          oneOf:
+            - type: object
+              properties:
+                operation:
+                  type: string
+                  const: check_permission
+                resource:
+                  $ref: '#/components/schemas/RebacObject'
+                permission:
+                  $ref: '#/components/schemas/RebacName'
+                subject:
+                  $ref: '#/components/schemas/RebacSubject'
+                consistency:
+                  type: string
+                  enum:
+                    - minimize_latency
+                    - at_least_as_fresh
+                    - at_exact_snapshot
+                    - fully_consistent
+                zedToken:
+                  type: string
+                  minLength: 1
+                  maxLength: 512
+                openMls:
+                  $ref: '#/components/schemas/RebacRoom'
+              required:
+                - operation
+                - resource
+                - permission
+                - subject
+              additionalProperties: false
+            - type: object
+              properties:
+                operation:
+                  type: string
+                  const: write_relationships
+                updates:
+                  minItems: 1
+                  maxItems: 100
+                  type: array
+                  items:
+                    $ref: '#/components/schemas/RebacUpdate'
+                openMls:
+                  $ref: '#/components/schemas/RebacRoom'
+              required:
+                - operation
+                - updates
+              additionalProperties: false
+            - type: object
+              properties:
+                operation:
+                  type: string
+                  const: compile_policy_dag
+                dag:
+                  type: object
+                  properties:
+                    nodes:
+                      minItems: 1
+                      maxItems: 256
+                      type: array
+                      items:
+                        $ref: '#/components/schemas/RebacNode'
+                  required:
+                    - nodes
+                  additionalProperties: false
+              required:
+                - operation
+                - dag
+              additionalProperties: false
+            - type: object
+              properties:
+                operation:
+                  type: string
+                  const: validate_e2ee_room
+                room:
+                  $ref: '#/components/schemas/RebacRoom'
+              required:
+                - operation
+                - room
+              additionalProperties: false
+            - type: object
+              properties:
+                operation:
+                  type: string
+                  const: health_probe
+              required:
+                - operation
+              additionalProperties: false
+      required:
+        - schemaVersion
+        - payload
+      additionalProperties: false
     SurveyVisibility:
       type: string
       enum:
@@ -11201,160 +11766,6 @@ components:
               description: Present with `view=full` only, and always then. Ids of surveys on this page that were left out of `data` because they use the legacy question-based shape, which `GET /api/v3/surveys/{surveyId}` also refuses. Empty when nothing was left out; the cursor moves past them either way.
       unevaluatedProperties: false
       description: The list `meta` for surveys — pagination, the filtered total, and the workspace total. Both counting fields are `required` but nullable, gated on `includeTotalCount`.
-    InvalidParam:
-      type: object
-      description: |
-        Field-level validation error. `name` and `reason` are always intended for humans.
-        Optional machine-readable fields are included when the API can identify the semantic error,
-        especially for survey locale, identifier, and reference validation used by MCP and agent clients.
-      required:
-        - name
-        - reason
-      properties:
-        name:
-          type: string
-          description: Dot-path to the invalid request field.
-        reason:
-          type: string
-          description: Human-readable repair guidance.
-        code:
-          type: string
-          enum:
-            - dangling_reference
-            - document_limit_exceeded
-            - duplicate_identifier
-            - duplicate_locale
-            - excel_export_other_survey
-            - file_limit_exceeded
-            - file_type_unsupported
-            - file_unreadable
-            - forbidden_identifier
-            - immutable_answer_code
-            - immutable_identifier
-            - immutable_option_deletion
-            - immutable_option_text
-            - immutable_question_code
-            - immutable_question_type
-            - invalid_locale
-            - invalid_reference
-            - limit_exceeded
-            - missing_required_field
-            - misordered_reference
-            - missing_translation
-            - qsf_limit_exceeded
-            - qsf_not_recognized
-            - read_only_field
-            - unsupported_field
-            - unsupported_locale
-          description: |
-            Machine-readable validation category, when available.
-
-            This is the shared error shape every v3 operation returns, so it lists what the API can emit today and nothing more — `INVALID_PARAM_CODES` in `app/api/v3/lib/response.ts` is the registry, and a code absent from it is dropped before the response is built. Categories for operations that do not exist yet are added with the code that emits them, not ahead of it.
-
-            `immutable_question_code`, `immutable_answer_code`, `immutable_question_type`, `immutable_option_text` and `immutable_option_deletion` come from the published-survey lock: once a survey has left `draft` (`inProgress`, `paused` or `completed`; a scheduled survey is `paused`), question codes, answer codes, question types and option text in every language are locked, and an option, matrix row or matrix column that existed when the survey was published cannot be deleted. `name` points at the offending field (at the option list for a deletion) and `identifier` is the option id, or the element id when the option is not the subject. Adding questions and options is still allowed.
-
-            `limit_exceeded`: the field is well formed but past a limit the operation states, which `reason` names together with what to change. Chart queries use it for a date range that spans more time buckets than its granularity allows.
-
-            `qsf_not_recognized` and `qsf_limit_exceeded` come from the Qualtrics import (an internal, session-only route sharing this shape): the file is not a Qualtrics export it can read, or it is one past an import limit, which `identifier` names.
-
-            `file_type_unsupported`, `file_limit_exceeded` and `file_unreadable` come from the survey import too, about the uploaded file whatever its type: the import does not read this kind of file (`identifier` names what it recognized, if anything), the file is past an upload limit, which `identifier` names, or it is broken. A JSON file that does not parse has `identifier` `json_syntax`, and the problem's `details` give the `line` and `column` where it stops, when the parser says.
-
-            `document_limit_exceeded` comes from the survey import of a questionnaire (Word, Excel or CSV): the document is past one of the import's limits, which `identifier` names.
-
-            `excel_export_other_survey` comes from the survey import of a survey's Excel export (an internal, session-only route sharing this shape): none of the sheet's rows is a text of the survey it was exported from.
-        identifier:
-          type: string
-          description: Identifier involved in the validation failure, when available. For language errors, this can be the normalized language code.
-        referenceType:
-          type: string
-          enum:
-            - block
-            - element
-            - ending
-            - hiddenField
-            - language
-            - variable
-            - variableName
-            - recall
-          description: 'Identifier namespace involved in the validation failure. Same rule as `code`: these are the namespaces the API emits today, and more arrive with the operations that emit them.'
-        missingId:
-          type: string
-          description: Referenced id that does not exist in the submitted survey document.
-        firstUsedAt:
-          type: string
-          description: Dot-path where a duplicate identifier was first used.
-        conflictsWith:
-          type: string
-          description: Dot-path to the existing identifier that conflicts with this field.
-      additionalProperties: false
-    Problem:
-      type: object
-      description: |-
-        RFC 9457 Problem Details for HTTP APIs (`application/problem+json`). Responses typically include a machine-readable `code` field alongside `title`, `status`, `detail`, and `requestId`.
-
-        Branch on `code`, not on `detail` or `title`: `code` is stable and locale-independent, whereas `detail` is prose that may be reworded. No problem sets `type`, so per RFC 9457 §4.2.1 `title` is always the HTTP reason phrase for `status` and carries no information of its own.
-
-        Member naming is frozen as published, mixed conventions included (`requestId` alongside `invalid_params` and `details.resource_type`): renaming any of them would break every client that reads them.
-      required:
-        - title
-        - status
-        - detail
-        - requestId
-      properties:
-        type:
-          type: string
-          format: uri
-        title:
-          type: string
-        status:
-          type: integer
-        detail:
-          type: string
-        instance:
-          type: string
-        code:
-          type: string
-          enum:
-            - ai_features_not_enabled
-            - ai_generated_payload_invalid
-            - ai_instance_not_configured
-            - ai_output_too_long
-            - ai_provider_auth_failed
-            - ai_smart_tools_disabled
-            - bad_gateway
-            - bad_request
-            - chart_in_use
-            - conflict
-            - creatives_not_entitled
-            - custom_css_plan_required
-            - dashboards_plan_required
-            - forbidden
-            - internal_server_error
-            - invalid_workflow_state
-            - not_authenticated
-            - not_found
-            - payload_too_large
-            - projection_pending
-            - service_unavailable
-            - stored_survey_invalid
-            - survey_has_linked_creatives
-            - survey_not_workspace_visible
-            - too_many_requests
-            - unprocessable_content
-            - unsupported_media_type
-            - visibility_blocked_by_connections
-            - visibility_change_not_allowed
-            - visibility_not_enabled
-            - workflow_not_executable
-            - workspace_survey_limit_reached
-        requestId:
-          type: string
-        details:
-          type: object
-        invalid_params:
-          type: array
-          items:
-            $ref: '#/components/schemas/InvalidParam'
     LocaleCode:
       type: string
       pattern: ^[a-z]{2}(?:-[A-Z][a-z]{3})?-[A-Z]{2}$
@@ -19157,6 +19568,21 @@ components:
         application/problem+json:
           schema:
             $ref: '#/components/schemas/Problem'
+    V3Conflict:
+      description: Conflict — an `Idempotency-Key` retry arrived while the original request was still being processed (IETF `draft-ietf-httpapi-idempotency-key-header` semantics). Retry after the original request completes to receive its stored result.
+      headers:
+        X-Request-Id:
+          schema:
+            type: string
+          description: Request correlation ID
+        Cache-Control:
+          schema:
+            type: string
+          example: private, no-store
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
     V3TooManyRequests:
       description: Rate limit exceeded.
       headers:
@@ -19364,21 +19790,6 @@ components:
                     type: array
                     items:
                       $ref: '#/components/schemas/WorkflowWarning'
-    V3Conflict:
-      description: Conflict — an `Idempotency-Key` retry arrived while the original request was still being processed (IETF `draft-ietf-httpapi-idempotency-key-header` semantics). Retry after the original request completes to receive its stored result.
-      headers:
-        X-Request-Id:
-          schema:
-            type: string
-          description: Request correlation ID
-        Cache-Control:
-          schema:
-            type: string
-          example: private, no-store
-      content:
-        application/problem+json:
-          schema:
-            $ref: '#/components/schemas/Problem'
     WorkflowResourceResponse:
       description: Workflow returned successfully
       headers:

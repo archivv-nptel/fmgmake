@@ -1,4 +1,4 @@
-import { derivePurposeKeyHex, signHmacSha256, verifyHmacSha256 } from "../crypto";
+import { derivePurposeKeyHex, signHmacSha256, verifyHmacSha256 } from "@/modules/fmgmake/crypto";
 
 export type BranchLeafOperator = "eq" | "neq" | "gt" | "gte" | "lt" | "lte" | "contains" | "in";
 
@@ -10,7 +10,8 @@ export interface BranchLeafPredicate {
 
 export type BranchPredicate =
   | BranchLeafPredicate
-  | { readonly op: "and" | "or"; readonly rules: readonly BranchPredicate[] }
+  | { readonly op: "and"; readonly rules: readonly BranchPredicate[] }
+  | { readonly op: "or"; readonly rules: readonly BranchPredicate[] }
   | { readonly op: "not"; readonly rule: BranchPredicate };
 
 export interface BranchEdge {

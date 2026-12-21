@@ -1,4 +1,4 @@
-import { sha256Hex } from "../crypto";
+import { sha256Hex } from "@/modules/fmgmake/crypto";
 
 export interface MicroSurveyRecord {
   readonly id: string;

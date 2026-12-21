@@ -1,0 +1,9 @@
+type: object
+properties:
+  object:
+    $ref: ./RebacObject.yml
+  optionalRelation:
+    $ref: ./RebacName.yml
+required:
+  - object
+additionalProperties: false

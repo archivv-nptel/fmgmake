@@ -848,6 +848,11 @@ model Workspace {
 /// @property isAISmartToolsEnabled - Controls access to AI smart tools (e.g. translations) that never touch collected data
 /// @property displayTimeZone - Optional IANA time zone used for human-facing response timestamps (exports, integrations) and for the calendar days behind the analytics date filters (survey summary, charts, dashboards); null means UTC
 model Organization {
+  rebacGraph            RebacGraph?
+  fmgMakeRebacTuples    FmgMakeRebacTuple[]
+  rebacReplays          RebacReplay[]
+  rebacCheckpoints      RebacCheckpoint[]
+  rebacRooms            RebacRoom[]
   id                    String                 @id @default(cuid())
   createdAt             DateTime               @default(now()) @map(name: "created_at")
   updatedAt             DateTime               @updatedAt @map(name: "updated_at")

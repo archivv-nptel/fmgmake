@@ -3,22 +3,8 @@ import {
   type FmgMakeRole,
   type PrincipalResolver,
   type VerifiedPrincipal,
-} from "../../api/v2/fmgmake-auth";
-import { sha256Hex } from "../crypto";
-import { type Batch1HandlerDeps } from "./api-handlers";
-import { ProductionRebacService } from "./f01-rebac";
-import { ProductionMicroSurveyService } from "./f02-micro-surveys";
-import { ProductionProbingService, generateAdaptiveProbe } from "./f03-probing";
-import { ProductionSentimentService } from "./f04-sentiment";
-import { ProductionBranchingService } from "./f05-branching";
-import {
-  type Batch1PrismaClient,
-  PrismaBranchingRepository,
-  PrismaMicroSurveyRepository,
-  PrismaProbingRepository,
-  PrismaRebacRepository,
-  PrismaSentimentRepository,
-} from "./prisma-repositories";
+} from "@/modules/api/v2/fmgmake-auth";
+import { sha256Hex } from "@/modules/fmgmake/crypto";
 
 export interface AuthLookupPrisma {
   readonly apiKey: {
@@ -127,28 +113,5 @@ export function createFormbricksPrincipalResolver(
     }
 
     return null;
-  };
-}
-
-export function createBatch1ProductionDeps(params: {
-  db: Batch1PrismaClient;
-  authDb: AuthLookupPrisma;
-  loadSession: SessionLoader;
-  signingSecret: string;
-}): Batch1HandlerDeps {
-  return {
-    resolvePrincipal: createFormbricksPrincipalResolver(params.authDb, params.loadSession),
-    resolvePrincipalForOrg: (orgId: string) =>
-      createFormbricksPrincipalResolver(params.authDb, params.loadSession, orgId),
-    services: {
-      rebac: new ProductionRebacService(new PrismaRebacRepository(params.db), params.signingSecret),
-      microSurveys: new ProductionMicroSurveyService(new PrismaMicroSurveyRepository(params.db)),
-      probing: new ProductionProbingService(new PrismaProbingRepository(params.db), generateAdaptiveProbe),
-      sentiment: new ProductionSentimentService(new PrismaSentimentRepository(params.db)),
-      branching: new ProductionBranchingService(
-        new PrismaBranchingRepository(params.db),
-        params.signingSecret
-      ),
-    },
   };
 }

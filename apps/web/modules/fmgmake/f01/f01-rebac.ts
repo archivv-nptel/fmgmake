@@ -13,7 +13,13 @@ export interface RebacTupleRecord {
 
 export interface RebacRepository {
   upsertTuple(record: RebacTupleRecord): Promise<RebacTupleRecord>;
-  findTuples(tenantId: string, objectType: string, objectId: string): Promise<readonly RebacTupleRecord[]>;
+  findTuples(
+    tenantId: string,
+    objectType: string,
+    objectId: string,
+    subjectType: string,
+    subjectId: string
+  ): Promise<readonly RebacTupleRecord[]>;
   listTuplesByTenant(
     tenantId: string,
     opts?: { limit?: number; cursor?: string }
@@ -45,7 +51,7 @@ const RELATION_RANK: Record<RebacTupleRecord["relation"], number> = {
 
 /**
  * R22-F01 (PR #9 Production Upgrade):
- * Prisma-backed ReBAC service with real WebCrypto HMAC-SHA256 ZedTokens,
+ * Prisma-backed ReBAC service with HMAC-SHA256 tuple signatures for the v2 wire field zedToken,
  * purpose-derived signing keys, strict tenant-scoped isolation, and CRUD support.
  */
 export class ProductionRebacService {
@@ -55,7 +61,14 @@ export class ProductionRebacService {
   ) {}
 
   private buildPayload(input: Omit<RebacTupleRecord, "zedToken">): string {
-    return `${input.tenantId}:${input.objectType}:${input.objectId}:${input.relation}:${input.subjectType}:${input.subjectId}`;
+    return JSON.stringify([
+      input.tenantId,
+      input.objectType,
+      input.objectId,
+      input.relation,
+      input.subjectType,
+      input.subjectId,
+    ]);
   }
 
   private async deriveSigningKey(): Promise<string> {
@@ -81,15 +94,27 @@ export class ProductionRebacService {
     subjectId: string;
     requiredRelation: RebacTupleRecord["relation"];
   }): Promise<boolean> {
-    const tuples = await this.repo.findTuples(params.tenantId, params.objectType, params.objectId);
+    const tuples = await this.repo.findTuples(
+      params.tenantId,
+      params.objectType,
+      params.objectId,
+      params.subjectType,
+      params.subjectId
+    );
     const needed = RELATION_RANK[params.requiredRelation];
-    return tuples.some(
-      (t) =>
+    for (const t of tuples) {
+      if (
         t.tenantId === params.tenantId &&
+        t.objectType === params.objectType &&
+        t.objectId === params.objectId &&
         t.subjectType === params.subjectType &&
         t.subjectId === params.subjectId &&
-        RELATION_RANK[t.relation] >= needed
-    );
+        RELATION_RANK[t.relation] >= needed &&
+        (await this.verifyZedToken(t))
+      )
+        return true;
+    }
+    return false;
   }
 
   async revokeTuple(params: Omit<RebacTupleRecord, "zedToken">): Promise<boolean> {
@@ -120,7 +145,12 @@ export class ProductionRebacService {
     relation: RebacTupleRecord["relation"]
   ): Promise<RebacTupleRecord | null> {
     const existing = await this.repo.findTupleById(tenantId, id);
-    if (!existing) {
+    if (
+      !existing ||
+      existing.tenantId !== tenantId ||
+      existing.id !== id ||
+      !(await this.verifyZedToken(existing))
+    ) {
       return null;
     }
     const signingKey = await this.deriveSigningKey();

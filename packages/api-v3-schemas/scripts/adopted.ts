@@ -11,6 +11,7 @@
  * shrink the scope silently, and the freshness check would happily compare one empty file to another.
  */
 export const ADOPTED_OPERATIONS: Readonly<Record<string, readonly string[]>> = {
+  "V3 ReBAC": ["getRebacExecutionV3", "createRebacExecutionV3"],
   "V3 Creatives": [
     "getCreativesV3",
     "createCreativeV3",

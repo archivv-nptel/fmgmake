@@ -49,6 +49,7 @@ export const PRISMA_AUTHORIZATION_RESOURCE_INVENTORY = {
   // A workspace's display names for its imported fields (ENG-7323); written behind the workspace's
   // read-write Dashboards check, read with the workspace's charts.
   EmbeddedFieldLabel: "workspace_inherited_resource",
+  FmgMakeRebacTuple: "relationship_or_grant_source",
   FeedbackDirectory: "direct_authorization_resource",
   FeedbackDirectoryWorkspace: "relationship_or_grant_source",
   FeedbackSource: "parent_derived_or_data_integrity",
@@ -69,6 +70,10 @@ export const PRISMA_AUTHORIZATION_RESOURCE_INVENTORY = {
   OutboundEmailAuditErasureIntent: "authentication_or_application",
   // This is a Prisma model name and a classification label, not a credential or credential value.
   PasswordResetToken: "authentication_or_application", // NOSONAR
+  RebacCheckpoint: "parent_derived_or_data_integrity",
+  RebacGraph: "relationship_or_grant_source",
+  RebacReplay: "parent_derived_or_data_integrity",
+  RebacRoom: "parent_derived_or_data_integrity",
   Response: "direct_authorization_resource",
   ResponseQuotaLink: "parent_derived_or_data_integrity",
   // Data retention (ENG-3697) is organisation configuration and its history: every row is authorized

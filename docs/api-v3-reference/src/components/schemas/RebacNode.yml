@@ -1,0 +1,34 @@
+type: object
+properties:
+  id:
+    type: string
+    minLength: 1
+    maxLength: 128
+  kind:
+    type: string
+    enum:
+      - definition
+      - relation
+      - permission
+      - caveat
+      - check
+  label:
+    type: string
+    minLength: 1
+    maxLength: 256
+  dependsOn:
+    maxItems: 256
+    type: array
+    items:
+      $ref: ./RebacDependency.yml
+  attributes:
+    type: object
+    propertyNames:
+      type: string
+    additionalProperties: {}
+required:
+  - id
+  - kind
+  - label
+  - dependsOn
+additionalProperties: false

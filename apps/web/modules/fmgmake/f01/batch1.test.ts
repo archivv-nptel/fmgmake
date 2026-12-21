@@ -1,33 +1,33 @@
 import { describe, expect, test } from "vitest";
-import { type Batch1HandlerDeps } from "./api-handlers";
-import { createFormbricksPrincipalResolver, sha256Hex } from "./auth-resolver";
 import { ProductionRebacService, type RebacRepository, type RebacTupleRecord } from "./f01-rebac";
+import { type Batch1HandlerDeps } from "./legacy-fixtures/api-handlers";
+import { createFormbricksPrincipalResolver, sha256Hex } from "./legacy-fixtures/auth-resolver";
 import {
   type MicroSurveyRecord,
   type MicroSurveyRepository,
   ProductionMicroSurveyService,
   computeDeterministicSampleBucket,
-} from "./f02-micro-surveys";
+} from "./legacy-fixtures/f02-micro-surveys";
 import {
   ProbingConflictError,
   type ProbingRepository,
   type ProbingSessionRecord,
   ProductionProbingService,
   generateAdaptiveProbe,
-} from "./f03-probing";
+} from "./legacy-fixtures/f03-probing";
 import {
   ProductionSentimentService,
   type SentimentClusterRecord,
   type SentimentRepository,
   type SentimentResponseRecord,
   scoreResponseText,
-} from "./f04-sentiment";
+} from "./legacy-fixtures/f04-sentiment";
 import {
   type BranchDagRecord,
   type BranchDagRepository,
   ProductionBranchingService,
   evaluateBranchPredicate,
-} from "./f05-branching";
+} from "./legacy-fixtures/f05-branching";
 import {
   handleBranchingDelete,
   handleBranchingGet,
@@ -47,7 +47,7 @@ import {
   handleSentimentGet,
   handleSentimentPatch,
   handleSentimentPost,
-} from "./feature-handlers";
+} from "./legacy-fixtures/feature-handlers";
 
 const TEST_SECRET = "batch1-remediation-test-secret-key-2026-hmac";
 

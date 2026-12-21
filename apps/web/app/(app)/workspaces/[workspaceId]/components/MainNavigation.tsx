@@ -11,6 +11,7 @@ import {
   MessageSquareTextIcon,
   PlusIcon,
   SettingsIcon,
+  ShieldCheckIcon,
   UserIcon,
   WorkflowIcon,
 } from "lucide-react";
@@ -264,10 +265,27 @@ export const MainNavigation = ({
             isHidden: isDashboardViewer,
             disabled: isMembershipPending || isBilling,
           },
+          {
+            name: "ReBAC",
+            href: `/workspaces/${workspace.id}/fmgmake/f01`,
+            icon: ShieldCheckIcon,
+            isActive: pathname?.startsWith(`/workspaces/${workspace.id}/fmgmake/f01`),
+            isHidden: !isOwnerOrManager,
+            disabled: isMembershipPending || isBilling,
+          },
         ],
       },
     ],
-    [t, workspace.id, pathname, isMembershipPending, isBilling, isCreativesVisible, isDashboardViewer]
+    [
+      t,
+      workspace.id,
+      pathname,
+      isMembershipPending,
+      isBilling,
+      isCreativesVisible,
+      isDashboardViewer,
+      isOwnerOrManager,
+    ]
   );
 
   // A section whose items are all hidden (Ask and Act for a Dashboard viewer) loses its header too.

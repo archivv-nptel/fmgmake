@@ -2,7 +2,7 @@ import {
   type FmgMakeRole,
   authenticateFmgMakeRequest,
   buildAuthErrorResponse,
-} from "../../api/v2/fmgmake-auth";
+} from "@/modules/api/v2/fmgmake-auth";
 import { type Batch1HandlerDeps } from "./api-handlers";
 import { ProbingConflictError } from "./f03-probing";
 import {

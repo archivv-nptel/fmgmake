@@ -1,68 +1,17 @@
-import React from "react";
-import {
-  type Batch1ModuleStatus,
-  Batch1OperationsPanel,
-} from "../../../../../modules/fmgmake/f01/Batch1OperationsPanel";
+import { notFound } from "next/navigation";
+import { getSession } from "@/modules/auth/lib/session";
+import { Batch1OperationsPanel } from "@/modules/fmgmake/f01/Batch1OperationsPanel";
+import { organizationForWorkspace } from "@/modules/rebac/access";
+import { PageContentWrapper } from "@/modules/ui/components/page-content-wrapper";
 
-interface Batch1WorkspacePageProps {
-  readonly params: Promise<{ workspaceId: string }>;
-}
-
-const BATCH1_MODULES: readonly Batch1ModuleStatus[] = [
-  {
-    featureId: "R22-F01",
-    tab: "rebac",
-    title: "ReBAC Authorization",
-    endpoint: "/api/v2/fmgmake/rebac",
-    summary: "Prisma-backed relation tuples with WebCrypto HMAC-SHA256 ZedTokens.",
-    healthy: true,
-    activeCount: 1,
-  },
-  {
-    featureId: "R22-F02",
-    tab: "micro-surveys",
-    title: "Micro-Surveys Engine",
-    endpoint: "/api/v2/fmgmake/micro-surveys",
-    summary: "Wildcard route targeting with persistent exposure cooldowns.",
-    healthy: true,
-    activeCount: 1,
-  },
-  {
-    featureId: "R22-F03",
-    tab: "probing",
-    title: "AI Probing Sessions",
-    endpoint: "/api/v2/fmgmake/probing",
-    summary: "Per-tenant degraded mode isolation with 409 optimistic version locking.",
-    healthy: true,
-    activeCount: 1,
-  },
-  {
-    featureId: "R22-F04",
-    tab: "sentiment",
-    title: "Sentiment Clustering",
-    endpoint: "/api/v2/fmgmake/sentiment",
-    summary: "Cascading response purge on cluster deletion with server-measured latency.",
-    healthy: true,
-    activeCount: 1,
-  },
-  {
-    featureId: "R22-F05",
-    tab: "branching",
-    title: "Branching DAGs",
-    endpoint: "/api/v2/fmgmake/branching",
-    summary: "Kahn cycle rejection, composite tenant keys, and HMAC-SHA256 hidden fields.",
-    healthy: true,
-    activeCount: 1,
-  },
-];
-
-export default async function FmgMakeBatch1Page({
-  params,
-}: Batch1WorkspacePageProps): Promise<React.ReactElement> {
-  const { workspaceId } = await params;
+export default async function RebacPage({ params }: { readonly params: Promise<{ workspaceId: string }> }) {
+  const [{ workspaceId }, session] = await Promise.all([params, getSession()]);
+  if (!session?.user.id) notFound();
+  const organizationId = await organizationForWorkspace(session.user.id, workspaceId);
+  if (!organizationId) notFound();
   return (
-    <main>
-      <Batch1OperationsPanel tenantId={workspaceId} modules={BATCH1_MODULES} />
-    </main>
+    <PageContentWrapper>
+      <Batch1OperationsPanel key={workspaceId} organizationId={organizationId} workspaceId={workspaceId} />
+    </PageContentWrapper>
   );
 }

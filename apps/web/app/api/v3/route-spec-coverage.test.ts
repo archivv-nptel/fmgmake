@@ -9,7 +9,7 @@ import { readBundle } from "@formbricks/api-v3-schemas/testing";
  *
  * Contract tests exercise documented operations only, so a route nobody documented shipped green: two
  * public archive/restore endpoints went out with no spec entry while `pnpm api:v3:check` stayed green.
- * A route's `auth` decides which side it is on: `"both"` (API key or session) is public and must be
+ * A route's `auth` decides which side it is on: `"both"` and `"apiKey"` are public and must be
  * documented; `"session"` is the app's own and must not be. Catch-all routes (`[[...path]]`) proxy to
  * another service, whose operations the bundle documents path by path, so they are skipped here.
  */
@@ -51,7 +51,7 @@ const collectRouteOperations = (): TRouteOperation[] =>
     .filter((file) => !file.includes("[[..."))
     .flatMap((file) => {
       const source = readFileSync(file, "utf8");
-      const auth = /\bauth:\s*"([a-z]+)"/.exec(source)?.[1] ?? null;
+      const auth = /\bauth:\s*"([a-zA-Z]+)"/.exec(source)?.[1] ?? null;
       const path = toPathKey(file);
       return exportedMethods(source).map((method) => ({ key: `${method} ${path}`, auth, file }));
     });
@@ -82,7 +82,7 @@ describe("API v3 route and OpenAPI coverage", () => {
 
   test("every public operation is documented in the bundle", () => {
     const undocumented = routes
-      .filter((route) => route.auth === "both" && !documented.has(route.key))
+      .filter((route) => (route.auth === "both" || route.auth === "apiKey") && !documented.has(route.key))
       .map((route) => route.key);
     expect(undocumented).toEqual([]);
   });

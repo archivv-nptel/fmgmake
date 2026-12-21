@@ -1,0 +1,31 @@
+/// Durable OWN-19 requests. The first checkpoint reserves the key before a remote mutation.
+model RebacCheckpoint {
+  id             String       @id
+  tenantId       String       @map("tenant_id")
+  idempotencyKey String       @map("idempotency_key")
+  status         String
+  payloadJson    String       @map("payload_json")
+  auditChecksum  String       @map("audit_checksum")
+  organization   Organization @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, idempotencyKey], map: "uq_fmgmake_core_f01_tenant_idempotency")
+  @@map("fmgmake_core_f01_state_f01")
+}
+
+/// Only the last accepted public room metadata. No private keys or message bodies.
+model RebacRoom {
+  tenantId     String       @map("tenant_id")
+  roomId       String       @map("room_id")
+  metadata     String
+  organization Organization @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@id([tenantId, roomId])
+}
+
+/// Local graph is isolated from both application memberships and the remote SpiceDB graph.
+model RebacGraph {
+  tenantId     String       @id
+  organization Organization @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  tuples       String[]
+  revision     Int          @default(0)
+}

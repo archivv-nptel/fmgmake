@@ -22,6 +22,22 @@ import { POST as createV2Contact } from "@/modules/ee/contacts/api/v2/management
  * settings dialog.
  */
 
+// These journeys register example.com webhooks without delivering them. Give the real SSRF
+// validator deterministic DNS answers so a resolver outage cannot break a database test.
+vi.mock("node:dns", async (importOriginal) => {
+  const dns = await importOriginal<typeof import("node:dns")>();
+  const answer =
+    (addresses: string[]) =>
+    (hostname: string, callback: (err: Error | null, addresses: string[]) => void) => {
+      if (hostname !== "example.com") return callback(new Error("Unexpected fixture hostname"), []);
+      callback(null, addresses);
+    };
+  return {
+    ...dns,
+    default: { ...dns.default, resolve: answer(["93.184.216.34"]), resolve6: answer([]) },
+  };
+});
+
 vi.mock("next/headers", async () => (await import("@/integration/next-headers")).nextHeadersMock);
 
 // The harness runs no BullMQ, and v1 awaits the enqueue that a response create makes. What the pipeline

@@ -63,6 +63,8 @@ const SCOPES_BEFORE_PERMISSIONS: Record<string, TScopeGate> = {
   delete_survey: ["surveys:write"],
   archive_survey: ["surveys:write"],
   restore_survey: ["surveys:write"],
+  get_rebac_execution: ["workflows:read"],
+  create_rebac_execution: ["workflows:write"],
   list_workflows: ["workflows:read"],
   get_workflow: ["workflows:read"],
   list_workflow_runs: ["workflows:read"],
@@ -209,6 +211,8 @@ const DECLARED_PERMISSIONS: Record<string, TDeclaredGate> = {
   delete_survey: ["surveys:write"],
   archive_survey: ["surveys:write"],
   restore_survey: ["surveys:write"],
+  get_rebac_execution: ["workflows:read"],
+  create_rebac_execution: ["workflows:write"],
   list_workflows: ["workflows:read"],
   get_workflow: ["workflows:read"],
   list_workflow_runs: ["workflowRuns:read"],
@@ -401,6 +405,7 @@ const loadRegistrations = async () => {
   workspaces.registerWorkspaceTools(server);
   feedbackRecords.registerFeedbackRecordTools(server);
   responses.registerResponseTools(server);
+  (await import("./rebac")).registerRebacTools(server);
   creatives.registerCreativeTools(server);
   dashboards.registerDashboardTools(server);
   tags.registerTagTools(server);
