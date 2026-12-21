@@ -159,43 +159,15 @@ interface ParsedTuple {
   subjectRelation?: string;
 }
 
-const encodeTuple = (tuple: ParsedTuple): string => {
-  const subjectSuffix = tuple.subjectRelation ? `#${tuple.subjectRelation}` : "";
-  return `${tuple.resourceType}:${tuple.resourceId}#${tuple.relation}@${tuple.subjectType}:${tuple.subjectId}${subjectSuffix}`;
-};
+// IDs are opaque. Never split them on SpiceDB's display delimiters. Keeping
+// the resource prefix separate allows bounded adjacency scans without decoding
+// every unrelated subject in a standalone tenant's graph.
+const tuplePrefix = (resourceType: string, resourceId: string, relation: string) =>
+  JSON.stringify([resourceType, resourceId, relation]) + ":";
 
-const parseTuple = (raw: string): ParsedTuple | null => {
-  const atIndex = raw.indexOf("@");
-  if (atIndex === -1) return null;
-  const left = raw.slice(0, atIndex);
-  const right = raw.slice(atIndex + 1);
-
-  const hashLeft = left.indexOf("#");
-  const colonLeft = left.indexOf(":");
-  if (hashLeft === -1 || colonLeft === -1 || colonLeft > hashLeft) return null;
-
-  const resourceType = left.slice(0, colonLeft);
-  const resourceId = left.slice(colonLeft + 1, hashLeft);
-  const relation = left.slice(hashLeft + 1);
-
-  const hashRight = right.indexOf("#");
-  const subjectMain = hashRight === -1 ? right : right.slice(0, hashRight);
-  const subjectRelation = hashRight === -1 ? undefined : right.slice(hashRight + 1);
-  const colonRight = subjectMain.indexOf(":");
-  if (colonRight === -1) return null;
-
-  const subjectType = subjectMain.slice(0, colonRight);
-  const subjectId = subjectMain.slice(colonRight + 1);
-
-  return {
-    resourceType,
-    resourceId,
-    relation,
-    subjectType,
-    subjectId,
-    subjectRelation,
-  };
-};
+const encodeTuple = (tuple: ParsedTuple): string =>
+  tuplePrefix(tuple.resourceType, tuple.resourceId, tuple.relation) +
+  JSON.stringify([tuple.subjectType, tuple.subjectId, tuple.subjectRelation ?? null]);
 
 /**
  * Deterministic L1 standalone local RBAC/ReBAC evaluator ([SES-5]) mirroring
@@ -342,18 +314,21 @@ export class StandaloneLocalRbacEvaluator {
   ): Array<{ objectType: string; objectId: string; relation?: string }> {
     const set = this.tenantTuples.get(tenantId);
     if (!set) return [];
-    const prefix = `${resourceType}:${resourceId}#${relation}@`;
+    const prefix = tuplePrefix(resourceType, resourceId, relation);
     const results: Array<{ objectType: string; objectId: string; relation?: string }> = [];
     for (const raw of set) {
       if (!raw.startsWith(prefix)) continue;
-      const parsed = parseTuple(raw);
-      if (parsed) {
-        results.push({
-          objectType: parsed.subjectType,
-          objectId: parsed.subjectId,
-          relation: parsed.subjectRelation,
-        });
+      const subject: unknown = JSON.parse(raw.slice(prefix.length));
+      if (
+        !Array.isArray(subject) ||
+        subject.length !== 3 ||
+        typeof subject[0] !== "string" ||
+        typeof subject[1] !== "string" ||
+        (subject[2] !== null && typeof subject[2] !== "string")
+      ) {
+        throw new Error("Invalid stored relationship");
       }
+      results.push({ objectType: subject[0], objectId: subject[1], relation: subject[2] ?? undefined });
     }
     return results;
   }
@@ -367,7 +342,7 @@ export class StandaloneLocalRbacEvaluator {
     subjectId: string,
     visited: Set<string>
   ): boolean {
-    const visitKey = `${resourceType}:${resourceId}#${permission}@${subjectType}:${subjectId}`;
+    const visitKey = JSON.stringify([resourceType, resourceId, permission, subjectType, subjectId]);
     if (visited.has(visitKey)) {
       return false;
     }
@@ -381,6 +356,17 @@ export class StandaloneLocalRbacEvaluator {
           return this.evaluateTeam(tenantId, resourceId, permission, subjectType, subjectId, visited);
         case "workspace":
           return this.evaluateWorkspace(tenantId, resourceId, permission, subjectType, subjectId, visited);
+        case "feedback_directory":
+        case "feedback_directory_assignment":
+          return this.evaluateDirectory(
+            tenantId,
+            resourceType,
+            resourceId,
+            permission,
+            subjectType,
+            subjectId,
+            visited
+          );
         case "survey":
           return this.evaluateSurvey(tenantId, resourceId, permission, subjectType, subjectId, visited);
         case "response":
@@ -404,8 +390,18 @@ export class StandaloneLocalRbacEvaluator {
     subjectType: string,
     subjectId: string
   ): boolean {
-    const has = (rel: string): boolean =>
-      this.hasDirectTuple(tenantId, "organization", orgId, rel, subjectType, subjectId);
+    const has = (rel: string): boolean => {
+      const requiredType =
+        rel === "mcp_grant"
+          ? "mcp_grant"
+          : rel === "api_key_reader" || rel === "api_key_writer"
+            ? "api_key"
+            : "user";
+      return (
+        subjectType === requiredType &&
+        this.hasDirectTuple(tenantId, "organization", orgId, rel, subjectType, subjectId)
+      );
+    };
 
     switch (permission) {
       case "owner":
@@ -459,9 +455,9 @@ export class StandaloneLocalRbacEvaluator {
     visited: Set<string>
   ): boolean {
     const has = (rel: string): boolean =>
-      this.hasDirectTuple(tenantId, "team", teamId, rel, subjectType, subjectId);
+      subjectType === "user" && this.hasDirectTuple(tenantId, "team", teamId, rel, subjectType, subjectId);
     const orgs = this.getRelatedSubjects(tenantId, "team", teamId, "organization").filter(
-      (s) => s.objectType === "organization"
+      (s) => s.objectType === "organization" && !s.relation
     );
 
     const anyOrg = (orgPerm: string): boolean =>
@@ -469,8 +465,8 @@ export class StandaloneLocalRbacEvaluator {
         this.evaluate(tenantId, "organization", org.objectId, orgPerm, subjectType, subjectId, visited)
       );
 
-    const isOrgProductMember = (): boolean => (orgs.length === 0 ? true : anyOrg("product_member"));
-    const isOrgDashboardMember = (): boolean => (orgs.length === 0 ? true : anyOrg("dashboard_member"));
+    const isOrgProductMember = (): boolean => anyOrg("product_member");
+    const isOrgDashboardMember = (): boolean => anyOrg("dashboard_member");
 
     switch (permission) {
       case "admin":
@@ -505,9 +501,10 @@ export class StandaloneLocalRbacEvaluator {
     visited: Set<string>
   ): boolean {
     const has = (rel: string): boolean =>
+      subjectType === (rel === "mcp_grant" ? "mcp_grant" : "api_key") &&
       this.hasDirectTuple(tenantId, "workspace", workspaceId, rel, subjectType, subjectId);
     const orgs = this.getRelatedSubjects(tenantId, "workspace", workspaceId, "organization").filter(
-      (s) => s.objectType === "organization"
+      (s) => s.objectType === "organization" && !s.relation
     );
     const anyOrg = (orgPerm: string): boolean =>
       orgs.some((org) =>
@@ -516,7 +513,7 @@ export class StandaloneLocalRbacEvaluator {
 
     const anyTeam = (wsRel: string, teamPerm: string): boolean => {
       const teams = this.getRelatedSubjects(tenantId, "workspace", workspaceId, wsRel).filter(
-        (s) => s.objectType === "team"
+        (s) => s.objectType === "team" && s.relation === "member"
       );
       return teams.some((team) =>
         this.evaluate(tenantId, "team", team.objectId, teamPerm, subjectType, subjectId, visited)
@@ -556,6 +553,46 @@ export class StandaloneLocalRbacEvaluator {
     }
   }
 
+  // Match authzed/schema.zed. Traversal from an assignment back to a
+  // directory may only ask for administrator, never for the assignment again.
+  private evaluateDirectory(
+    tenantId: string,
+    resourceType: "feedback_directory" | "feedback_directory_assignment",
+    resourceId: string,
+    permission: string,
+    subjectType: string,
+    subjectId: string,
+    visited: Set<string>
+  ): boolean {
+    const via = (relation: string, target: string, required: string) =>
+      this.getRelatedSubjects(tenantId, resourceType, resourceId, relation).some(
+        (edge) =>
+          edge.objectType === target &&
+          !edge.relation &&
+          this.evaluate(tenantId, target, edge.objectId, required, subjectType, subjectId, visited)
+      );
+    const delegated = permission === "read" || permission === "write" || permission === "manage";
+    if (resourceType === "feedback_directory_assignment") {
+      if (permission === "mcp_reach" || permission === "dashboard_read")
+        return via("workspace", "workspace", permission);
+      return (
+        delegated &&
+        (via("directory", "feedback_directory", "administrator") || via("workspace", "workspace", permission))
+      );
+    }
+    if (permission === "administrator") return via("organization", "organization", "manage");
+    if (permission === "mcp_reach")
+      return (
+        via("organization", "organization", permission) ||
+        via("assignment", "feedback_directory_assignment", permission)
+      );
+    return (
+      delegated &&
+      (via("organization", "organization", "manage") ||
+        via("assignment", "feedback_directory_assignment", permission))
+    );
+  }
+
   private evaluateSurvey(
     tenantId: string,
     surveyId: string,
@@ -565,11 +602,12 @@ export class StandaloneLocalRbacEvaluator {
     visited: Set<string>
   ): boolean {
     const has = (rel: string): boolean =>
+      subjectType === "user" &&
       this.hasDirectTuple(tenantId, "survey", surveyId, rel, subjectType, subjectId);
 
     const anyWs = (rel: string, wsPerm: string): boolean => {
       const workspaces = this.getRelatedSubjects(tenantId, "survey", surveyId, rel).filter(
-        (s) => s.objectType === "workspace"
+        (s) => s.objectType === "workspace" && !s.relation
       );
       return workspaces.some((ws) =>
         this.evaluate(tenantId, "workspace", ws.objectId, wsPerm, subjectType, subjectId, visited)
@@ -628,7 +666,7 @@ export class StandaloneLocalRbacEvaluator {
   ): boolean {
     const anySurvey = (surveyPerm: string): boolean => {
       const surveys = this.getRelatedSubjects(tenantId, "response", responseId, "survey").filter(
-        (s) => s.objectType === "survey"
+        (s) => s.objectType === "survey" && !s.relation
       );
       return surveys.some((s) =>
         this.evaluate(tenantId, "survey", s.objectId, surveyPerm, subjectType, subjectId, visited)
@@ -669,7 +707,7 @@ export class StandaloneLocalRbacEvaluator {
   ): boolean {
     const anyWs = (wsPerm: string): boolean => {
       const workspaces = this.getRelatedSubjects(tenantId, "dashboard", dashboardId, "workspace").filter(
-        (s) => s.objectType === "workspace"
+        (s) => s.objectType === "workspace" && !s.relation
       );
       return workspaces.some((ws) =>
         this.evaluate(tenantId, "workspace", ws.objectId, wsPerm, subjectType, subjectId, visited)
@@ -697,7 +735,7 @@ export class StandaloneLocalRbacEvaluator {
     visited: Set<string>
   ): boolean {
     const orgs = this.getRelatedSubjects(tenantId, "api_key", apiKeyId, "organization").filter(
-      (s) => s.objectType === "organization"
+      (s) => s.objectType === "organization" && !s.relation
     );
     const anyOrg = (orgPerm: string): boolean =>
       orgs.some((org) =>

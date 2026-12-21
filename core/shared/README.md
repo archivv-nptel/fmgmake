@@ -89,6 +89,13 @@ are repository-derived and need provider conformance checks before federation.
    budget. Five failures within 30 seconds open the circuit. Recheck health after
    15 seconds. Degraded remote reads deny by default. Writes fail closed. Explicit
    standalone deployments use a separate PostgreSQL graph with a 4,096-tuple cap.
+   Standalone grants follow the organization and team memberships in
+   `authzed/schema.zed`. A workspace team grant needs the `member` userset.
+   A team without an organization cannot grant access. Local graph entries
+   use structured resource and subject fields because IDs can contain
+   delimiters. If you tested the earlier unpublished text format, export
+   verified relationships from your source of truth and replay them into a
+   fresh graph before cutover. Never reinterpret ambiguous legacy strings.
    Reconcile graph contents before a planned backend change.
 4. Canary with two organizations. Test grant, denial, revoke, provider interruption
    and replay. Monitor response codes, stale in-progress rows, circuit state, Watch
