@@ -512,10 +512,19 @@ export class SharedAuthzedRebacService {
     }
 
     const idempotencyKey = input.idempotencyKey.trim();
-    if (idempotencyKey.length === 0 || idempotencyKey.length > 256) {
-      throw new SchemaValidationError("Idempotency key must be a non-empty string up to 256 characters", {
-        field: "idempotencyKey",
-      });
+    // Reject invalid PostgreSQL text before a lookup or a shared write statement.
+    if (
+      idempotencyKey.length === 0 ||
+      idempotencyKey.length > 256 ||
+      idempotencyKey.includes("\0") ||
+      !idempotencyKey.isWellFormed()
+    ) {
+      throw new SchemaValidationError(
+        "Idempotency key must contain 1 to 256 valid Unicode characters without NUL",
+        {
+          field: "idempotencyKey",
+        }
+      );
     }
 
     // Step 1: Parse & validate rawBody with SharedRebacRequestSchema

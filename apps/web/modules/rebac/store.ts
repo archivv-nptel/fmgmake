@@ -6,10 +6,8 @@ import {
   OpenMlsRoomMetadataSchema,
   validateOpenMlsNoDowngrade,
 } from "../../../../core/shared/shared_authzed_spicedb_rebac_service_schema";
-import {
-  type F01StateStore,
-  IdempotencyConflictError,
-} from "../../../../core/shared/shared_authzed_spicedb_rebac_service_service";
+import { type F01StateStore } from "../../../../core/shared/shared_authzed_spicedb_rebac_service_service";
+import { saveCheckpoint } from "./checkpoint-writes";
 
 const decode = (row: RebacCheckpointModel) =>
   FmgmakeCoreF01StateSchema.parse({
@@ -40,24 +38,7 @@ export const checkpointStore: F01StateStore = {
     });
     return rows.map(decode);
   },
-  async upsert(record, previousChecksum) {
-    const identity = { id: record.id, tenantId: record.tenant_id, idempotencyKey: record.idempotency_key };
-    const data = {
-      status: record.status,
-      payloadJson: record.payload_json,
-      auditChecksum: record.audit_checksum,
-    };
-    // Exactly one worker may enter PENDING. Never overwrite a checkpoint after losing ownership.
-    const result =
-      previousChecksum === undefined
-        ? await prisma.rebacCheckpoint.createMany({ data: [{ ...identity, ...data }], skipDuplicates: true })
-        : await prisma.rebacCheckpoint.updateMany({
-            where: { ...identity, auditChecksum: previousChecksum },
-            data,
-          });
-    if (result.count !== 1) throw new IdempotencyConflictError("Concurrent request for this idempotency key");
-    return record;
-  },
+  upsert: saveCheckpoint,
   async advanceRoom(room) {
     const { tenantId, roomId } = room;
     const key = { tenantId, roomId };

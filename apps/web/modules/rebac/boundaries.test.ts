@@ -4,7 +4,11 @@ import {
   SharedAuthzedRebacAdapter,
   StandaloneLocalRbacEvaluator,
 } from "../../../../core/shared/shared_authzed_spicedb_rebac_service_adapter";
-import { IdempotencyConflictError } from "../../../../core/shared/shared_authzed_spicedb_rebac_service_service";
+import {
+  IdempotencyConflictError,
+  SchemaValidationError,
+  SharedAuthzedRebacService,
+} from "../../../../core/shared/shared_authzed_spicedb_rebac_service_service";
 import { localGraph } from "./local-graph";
 import { checkpointStore } from "./store";
 
@@ -277,3 +281,86 @@ test("strict provider mode never degrades to the local evaluator", async () => {
     name: "Own19ProviderUnavailableError",
   });
 });
+
+const pendingRecord = (key: string, tenant = tenantId) => ({
+  id: "receipt-" + key,
+  tenant_id: tenant,
+  idempotency_key: key,
+  status: "PENDING" as const,
+  payload_json: "{}",
+  audit_checksum: "a".repeat(64),
+});
+
+test("bounds concurrent statements, correlates unordered results and separates tenants", async () => {
+  const records = Array.from({ length: 33 }, (_, i) => pendingRecord(String(i)));
+  const foreign = pendingRecord("different", "another-tenant");
+  db.$queryRaw.mockResolvedValue(
+    records
+      .slice(0, 32)
+      .reverse()
+      .map(({ id }) => ({ id }))
+  );
+  db.rebacCheckpoint.createMany.mockResolvedValue({ count: 1 });
+  const saved = await Promise.all([...records, foreign].map((row) => checkpointStore.upsert(row)));
+  expect(saved).toEqual([...records, foreign]);
+  expect(db.$queryRaw).toHaveBeenCalledTimes(1);
+  const [, tenant, rows] = db.$queryRaw.mock.calls[0];
+  expect(tenant).toBe(tenantId);
+  expect(JSON.parse(rows)).toEqual(records.slice(0, 32));
+  expect(db.rebacCheckpoint.createMany).toHaveBeenCalledTimes(2);
+  expect(db.rebacCheckpoint.createMany).toHaveBeenCalledWith({
+    data: [expect.objectContaining({ tenantId: foreign.tenant_id, id: foreign.id })],
+    skipDuplicates: true,
+  });
+});
+
+test("isolates reservation conflicts from updates and rejects identical pending row ids", async () => {
+  const left = pendingRecord("left");
+  const right = pendingRecord("right");
+  const next = pendingRecord("advance");
+  db.$queryRaw.mockResolvedValue([{ id: right.id }]);
+  db.rebacCheckpoint.updateMany.mockResolvedValue({ count: 1 });
+  const results = await Promise.allSettled([
+    checkpointStore.upsert(left),
+    checkpointStore.upsert(right),
+    checkpointStore.upsert(right),
+    checkpointStore.upsert(next, "b".repeat(64)),
+  ]);
+  expect(results).toEqual([
+    { status: "rejected", reason: expect.any(IdempotencyConflictError) },
+    { status: "fulfilled", value: right },
+    { status: "rejected", reason: expect.any(IdempotencyConflictError) },
+    { status: "fulfilled", value: next },
+  ]);
+  expect(db.rebacCheckpoint.updateMany).toHaveBeenCalledTimes(1);
+});
+
+test("a failed statement fails every waiting caller and a later retry can reserve the same keys", async () => {
+  const records = [pendingRecord("left"), pendingRecord("right")];
+  const failure = new Error("database unavailable");
+  db.$queryRaw.mockRejectedValueOnce(failure).mockResolvedValueOnce(records.map(({ id }) => ({ id })));
+  const reserve = () => records.map((row) => checkpointStore.upsert(row));
+  expect(await Promise.allSettled(reserve())).toEqual(
+    records.map(() => ({ status: "rejected", reason: failure }))
+  );
+  expect(await Promise.all(reserve())).toEqual(records);
+  expect(db.$queryRaw).toHaveBeenCalledTimes(2);
+});
+
+test.each(["key\0value", "key\ud800"])(
+  "rejects keys that PostgreSQL cannot store before reading a receipt (%j)",
+  async (key) => {
+    const service = new SharedAuthzedRebacService({
+      adapter: new SharedAuthzedRebacAdapter({ standaloneLocalOnly: true }),
+      store: checkpointStore,
+    });
+    await expect(
+      service.execute({
+        authenticatedTenantId: tenantId,
+        idempotencyKey: key,
+        rawBody: createValidOpenMlsRoomRequest({ tenantId }),
+      })
+    ).rejects.toThrow(SchemaValidationError);
+    expect(db.rebacCheckpoint.findUnique).not.toHaveBeenCalled();
+  }
+);

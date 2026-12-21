@@ -71,6 +71,17 @@ are repository-derived and need provider conformance checks before federation.
   permissions) and corresponding organization access. OAuth-only workflow grants
   cannot select an organization for these tools.
 
+## Concurrent checkpoints
+
+Each state transition waits for PostgreSQL to commit before processing the
+next step. The web store groups up to 32 pending reservations or updates
+for a single organization per event loop turn. It keeps reservations
+separate from updates. Every update must match the receipt ID, tenant,
+idempotency key and previous checksum. Only returned rows advance. A
+duplicate reservation or stale checksum fails that request. A database
+error fails all callers waiting for the affected statement. No provider
+call runs until the reservation and execution checkpoints succeed.
+
 ## Rollout and recovery
 
 1. Back up PostgreSQL and the relationship datastore. Run migration drift checks
