@@ -1,0 +1,37 @@
+type: object
+additionalProperties: false
+required:
+  - id
+  - status
+  - auditChecksum
+  - replayed
+  - degradedFallbackUsed
+  - result
+properties:
+  id:
+    type: string
+    minLength: 1
+    maxLength: 128
+  status:
+    type: string
+    enum:
+      - PENDING
+      - VALIDATED
+      - COMPILED
+      - EXECUTING
+      - COMPLETED
+      - DEGRADED_COMPLETED
+      - FAILED
+  auditChecksum:
+    type: string
+    pattern: ^[0-9a-f]{64}$
+  replayed:
+    type: boolean
+  degradedFallbackUsed:
+    type: boolean
+  result:
+    type:
+      - object
+      - "null"
+    additionalProperties: true
+    description: Decision, write revision, compiled DAG, validated room metadata or health result.

@@ -138,7 +138,7 @@ export const findOperation = (
 export const parametersAsObjectSchema = (
   document: JsonObject,
   operationId: string,
-  location: "query" | "path"
+  location: "query" | "path" | "header"
 ): JsonObject | undefined => {
   const { operation, pathItem } = findOperation(document, operationId);
   const declared = [

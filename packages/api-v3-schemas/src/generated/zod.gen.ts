@@ -1,31 +1,26 @@
 // GENERATED FILE — do not edit. Source of truth: docs/api-v3-reference/src/ (bundled to openapi.yml).
 // Regenerate with `pnpm api:v3:schemas`; CI verifies freshness with `pnpm api:v3:schemas:check`.
-// Scope: V3 Creatives, V3 Responses — see packages/api-v3-schemas/scripts/adopted.ts.
+// Scope: V3 ReBAC, V3 Creatives, V3 Responses — see packages/api-v3-schemas/scripts/adopted.ts.
 import * as z from "zod";
 
-/**
- * Custom CSS **source** as a caller writes it (ENG-3641). Both keys are required. `light` is base CSS that applies in both appearances; `dark` adds overrides on top of it when the survey renders dark. `null`, an empty string or whitespace means "no CSS" for that field. Source only: compiled output and the processor version are computed by the server on every write, and a request that supplies either is rejected. The combined source is limited to 100 000 UTF-8 bytes for a workspace and 20 000 for a survey; larger CSS is a **422** with error code `source_too_large`.
- */
-export const zCustomCssInput = z.strictObject({
-  light: z.string().nullable(),
-  dark: z.string().nullable(),
+export const zRebacExecution = z.strictObject({
+  id: z.string().min(1).max(128),
+  status: z.enum([
+    "PENDING",
+    "VALIDATED",
+    "COMPILED",
+    "EXECUTING",
+    "COMPLETED",
+    "DEGRADED_COMPLETED",
+    "FAILED",
+  ]),
+  auditChecksum: z.string().regex(/^[0-9a-f]{64}$/),
+  replayed: z.boolean(),
+  degradedFallbackUsed: z.boolean(),
+  result: z.record(z.string(), z.unknown()).nullable(),
 });
 
-export type CustomCssInputZodType = z.infer<typeof zCustomCssInput>;
-
-/**
- * The pagination half of a v3 list's `meta`, shared by every paginated collection.
- *
- * Deliberately open, and never an endpoint's `meta` by itself: an endpoint composes it with `allOf` and closes the result with `unevaluatedProperties: false`. A base that closed itself could not be extended — inside an `allOf`, `additionalProperties: false` sees a sibling branch's properties as additional and rejects them. An endpoint that adds nothing still wraps it, so no `meta` anywhere is open.
- *
- * Every field here is `required`. A shared envelope that makes its fields optional is how v3's predecessor stopped honouring its own pagination contract without the schema gate noticing (ENG-2622): `meta: {}` — or no `meta` at all — validated cleanly while the endpoint returned nothing.
- */
-export const zListPaginationMeta = z.object({
-  limit: z.int().gte(1),
-  nextCursor: z.string().nullable(),
-});
-
-export type ListPaginationMetaZodType = z.infer<typeof zListPaginationMeta>;
+export type RebacExecutionZodType = z.infer<typeof zRebacExecution>;
 
 /**
  * Field-level validation error. `name` and `reason` are always intended for humans.
@@ -132,6 +127,126 @@ export const zProblem = z.object({
 });
 
 export type ProblemZodType = z.infer<typeof zProblem>;
+
+export const zRebacName = z.string().regex(/^[a-z][a-z0-9_]{0,62}$/);
+
+export type RebacNameZodType = z.infer<typeof zRebacName>;
+
+export const zRebacObject = z.strictObject({
+  objectType: zRebacName,
+  objectId: z.string().min(1).max(256),
+});
+
+export type RebacObjectZodType = z.infer<typeof zRebacObject>;
+
+export const zRebacSubject = z.strictObject({
+  object: zRebacObject,
+  optionalRelation: zRebacName.optional(),
+});
+
+export type RebacSubjectZodType = z.infer<typeof zRebacSubject>;
+
+export const zRebacRoom = z.strictObject({
+  roomId: z.string().min(1).max(128),
+  tenantId: z.string().min(1).max(128),
+  groupId: z.string().min(1).max(128),
+  epoch: z.int().gte(0).lte(9007199254740991),
+  cipherSuite: z.enum([
+    "MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519",
+    "MLS_256_DHKEMX448_AES256GCM_SHA512_Ed448",
+    "MLS_256_DHKEMP384_AES256GCM_SHA384_P384",
+  ]),
+  securityMode: z.enum(["e2ee_required", "e2ee_mls_ratchet"]),
+  treeHashSha256: z.string().regex(/^[a-f0-9]{64}$/),
+  allowDowngrade: z.literal(false),
+  memberCount: z.int().gte(1).lte(9007199254740991),
+});
+
+export type RebacRoomZodType = z.infer<typeof zRebacRoom>;
+
+export const zRebacUpdate = z.strictObject({
+  operation: z.enum(["touch", "delete"]),
+  resource: zRebacObject,
+  relation: zRebacName,
+  subject: zRebacSubject,
+});
+
+export type RebacUpdateZodType = z.infer<typeof zRebacUpdate>;
+
+export const zRebacDependency = z.string().min(1).max(128);
+
+export type RebacDependencyZodType = z.infer<typeof zRebacDependency>;
+
+export const zRebacNode = z.strictObject({
+  id: z.string().min(1).max(128),
+  kind: z.enum(["definition", "relation", "permission", "caveat", "check"]),
+  label: z.string().min(1).max(256),
+  dependsOn: z.array(zRebacDependency).max(256),
+  attributes: z.record(z.string(), z.unknown()).optional(),
+});
+
+export type RebacNodeZodType = z.infer<typeof zRebacNode>;
+
+export const zRebacExecutionRequest = z.strictObject({
+  schemaVersion: z.literal("v1"),
+  payload: z.union([
+    z.strictObject({
+      operation: z.literal("check_permission"),
+      resource: zRebacObject,
+      permission: zRebacName,
+      subject: zRebacSubject,
+      consistency: z
+        .enum(["minimize_latency", "at_least_as_fresh", "at_exact_snapshot", "fully_consistent"])
+        .optional(),
+      zedToken: z.string().min(1).max(512).optional(),
+      openMls: zRebacRoom.optional(),
+    }),
+    z.strictObject({
+      operation: z.literal("write_relationships"),
+      updates: z.array(zRebacUpdate).min(1).max(100),
+      openMls: zRebacRoom.optional(),
+    }),
+    z.strictObject({
+      operation: z.literal("compile_policy_dag"),
+      dag: z.strictObject({
+        nodes: z.array(zRebacNode).min(1).max(256),
+      }),
+    }),
+    z.strictObject({
+      operation: z.literal("validate_e2ee_room"),
+      room: zRebacRoom,
+    }),
+    z.strictObject({
+      operation: z.literal("health_probe"),
+    }),
+  ]),
+});
+
+export type RebacExecutionRequestZodType = z.infer<typeof zRebacExecutionRequest>;
+
+/**
+ * Custom CSS **source** as a caller writes it (ENG-3641). Both keys are required. `light` is base CSS that applies in both appearances; `dark` adds overrides on top of it when the survey renders dark. `null`, an empty string or whitespace means "no CSS" for that field. Source only: compiled output and the processor version are computed by the server on every write, and a request that supplies either is rejected. The combined source is limited to 100 000 UTF-8 bytes for a workspace and 20 000 for a survey; larger CSS is a **422** with error code `source_too_large`.
+ */
+export const zCustomCssInput = z.strictObject({
+  light: z.string().nullable(),
+  dark: z.string().nullable(),
+});
+
+export type CustomCssInputZodType = z.infer<typeof zCustomCssInput>;
+
+/**
+ * The pagination half of a v3 list's `meta`, shared by every paginated collection.
+ *
+ * Deliberately open, and never an endpoint's `meta` by itself: an endpoint composes it with `allOf` and closes the result with `unevaluatedProperties: false`. A base that closed itself could not be extended — inside an `allOf`, `additionalProperties: false` sees a sibling branch's properties as additional and rejects them. An endpoint that adds nothing still wraps it, so no `meta` anywhere is open.
+ *
+ * Every field here is `required`. A shared envelope that makes its fields optional is how v3's predecessor stopped honouring its own pagination contract without the schema gate noticing (ENG-2622): `meta: {}` — or no `meta` at all — validated cleanly while the endpoint returned nothing.
+ */
+export const zListPaginationMeta = z.object({
+  limit: z.int().gte(1),
+  nextCursor: z.string().nullable(),
+});
+
+export type ListPaginationMetaZodType = z.infer<typeof zListPaginationMeta>;
 
 /**
  * Canonical locale code accepted by v3 survey APIs, for example `en-US`, `de-DE`, or `zh-Hans-CN`.
@@ -1720,6 +1835,22 @@ export type ResponseIdPathZodType = z.infer<typeof zResponseIdPath>;
 export const zCreativeIdPath = z.cuid2();
 
 export type CreativeIdPathZodType = z.infer<typeof zCreativeIdPath>;
+
+export const zGetRebacExecutionV3Query = z.object({
+  id: z.string().min(1).max(128),
+});
+
+export type GetRebacExecutionV3QueryZodType = z.infer<typeof zGetRebacExecutionV3Query>;
+
+export const zCreateRebacExecutionV3Body = zRebacExecutionRequest;
+
+export type CreateRebacExecutionV3BodyZodType = z.infer<typeof zCreateRebacExecutionV3Body>;
+
+export const zCreateRebacExecutionV3Headers = z.object({
+  "Idempotency-Key": z.string().regex(/^[a-zA-Z0-9_.:-]{1,256}$/),
+});
+
+export type CreateRebacExecutionV3HeadersZodType = z.infer<typeof zCreateRebacExecutionV3Headers>;
 
 export const zGetResponsesV3Query = z.object({
   workspaceId: z.cuid2(),

@@ -12,6 +12,7 @@ import { registerAudienceTools } from "./tools/audience";
 import { registerCreativeTools } from "./tools/creatives";
 import { registerDashboardTools } from "./tools/dashboards";
 import { registerFeedbackRecordTools } from "./tools/feedback-records";
+import { registerRebacTools } from "./tools/rebac";
 import { registerResponseTools } from "./tools/responses";
 import { registerSurveyTools } from "./tools/surveys";
 import { registerTagTools } from "./tools/tags";
@@ -131,6 +132,7 @@ export const mcpHandler = createMcpHandler((server) => {
   registerWorkflowTools(server);
   registerWorkspaceTools(server);
   registerFeedbackRecordTools(server);
+  registerRebacTools(server);
   registerResponseTools(server);
   registerTagTools(server);
   registerCreativeTools(server);

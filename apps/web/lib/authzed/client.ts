@@ -15,6 +15,8 @@ import {
 } from "./constants";
 import { AUTHZED_ERROR_CODES, AuthzedError, mapAuthzedError } from "./errors";
 import { executeAuthzedOperation } from "./retry";
+import { createRevisionWatch } from "./revision-watch";
+import { createRevisionedClient } from "./revisioned";
 
 export type TAuthzedSchema = Readonly<{
   schemaText: string;
@@ -199,6 +201,7 @@ export type TAuthzedResourceLookupClient = TAuthzedClient &
 type TAuthzedClientSingleton = Readonly<{
   close: () => void;
   facade: TAuthzedResourceLookupClient;
+  revisioned: ReturnType<typeof createRevisionedClient>;
 }>;
 
 type TAuthzedConfig =
@@ -497,6 +500,7 @@ const createAuthzedClient = (requestTimeoutMs: number): TAuthzedClientSingleton 
     interceptors: [deadlineInterceptor(requestTimeoutMs)],
   });
 
+  const watch = createRevisionWatch(sdkClient);
   const checkPermissionBatch = async (
     checks: ReadonlyArray<TAuthzedPermissionCheck>
   ): Promise<ReadonlyArray<boolean>> => {
@@ -882,7 +886,11 @@ const createAuthzedClient = (requestTimeoutMs: number): TAuthzedClientSingleton 
   });
 
   return {
-    close: () => sdkClient.close(),
+    close: () => {
+      watch.close();
+      sdkClient.close();
+    },
+    revisioned: { ...createRevisionedClient(sdkClient), cacheGeneration: () => watch.cacheGeneration() },
     facade,
   };
 };
@@ -916,13 +924,16 @@ export const configureAuthzedClientForBulkWork = (): void => {
 };
 
 /** The shared client. Deadline sized for a single cheap call unless the process asked for bulk work. */
-export const getAuthzedClient = (): TAuthzedResourceLookupClient => {
+const getSharedClient = (): TAuthzedClientSingleton => {
   globalForAuthzed.formbricksAuthzedClient ??= createAuthzedClient(
     globalForAuthzed.formbricksAuthzedRequestTimeoutMs ?? AUTHZED_REQUEST_TIMEOUT_MS
   );
 
-  return globalForAuthzed.formbricksAuthzedClient.facade;
+  return globalForAuthzed.formbricksAuthzedClient;
 };
+
+export const getAuthzedClient = (): TAuthzedResourceLookupClient => getSharedClient().facade;
+export const getRevisionedClient = () => getSharedClient().revisioned;
 
 export const closeAuthzedClient = (): void => {
   globalForAuthzed.formbricksAuthzedClient?.close();

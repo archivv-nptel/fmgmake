@@ -1,0 +1,19 @@
+type: object
+properties:
+  operation:
+    type: string
+    enum:
+      - touch
+      - delete
+  resource:
+    $ref: ./RebacObject.yml
+  relation:
+    $ref: ./RebacName.yml
+  subject:
+    $ref: ./RebacSubject.yml
+required:
+  - operation
+  - resource
+  - relation
+  - subject
+additionalProperties: false

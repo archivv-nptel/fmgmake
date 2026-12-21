@@ -1,0 +1,1250 @@
+{
+  "components": {
+    "parameters": {
+      "AuthorizationHeader": {
+        "description": "Bearer token for service-to-service or user authentication.",
+        "in": "header",
+        "name": "Authorization",
+        "required": false,
+        "schema": {
+          "type": "string"
+        }
+      },
+      "IdempotencyKeyHeader": {
+        "description": "Client-supplied deterministic idempotency key for safe retries.",
+        "in": "header",
+        "name": "Idempotency-Key",
+        "required": true,
+        "schema": {
+          "maxLength": 256,
+          "minLength": 1,
+          "type": "string"
+        }
+      },
+      "TenantIdHeader": {
+        "description": "Authenticated tenant boundary identifier. Must match request body tenantId.",
+        "in": "header",
+        "name": "X-Tenant-Id",
+        "required": true,
+        "schema": {
+          "maxLength": 128,
+          "minLength": 1,
+          "type": "string"
+        }
+      }
+    },
+    "schemas": {
+      "FmgmakeCoreF01StateRecord": {
+        "additionalProperties": false,
+        "properties": {
+          "audit_checksum": {
+            "type": "string"
+          },
+          "id": {
+            "type": "string"
+          },
+          "idempotency_key": {
+            "type": "string"
+          },
+          "payload_json": {
+            "type": "string"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FmgmakeCoreF01Status"
+          },
+          "tenant_id": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "tenant_id", "idempotency_key", "status", "payload_json", "audit_checksum"],
+        "type": "object"
+      },
+      "FmgmakeCoreF01Status": {
+        "enum": [
+          "PENDING",
+          "VALIDATED",
+          "COMPILED",
+          "EXECUTING",
+          "COMPLETED",
+          "DEGRADED_COMPLETED",
+          "FAILED"
+        ],
+        "type": "string"
+      },
+      "OpenMlsCipherSuite": {
+        "enum": [
+          "MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519",
+          "MLS_256_DHKEMX448_AES256GCM_SHA512_Ed448",
+          "MLS_256_DHKEMP384_AES256GCM_SHA384_P384"
+        ],
+        "type": "string"
+      },
+      "OpenMlsRoomMetadata": {
+        "additionalProperties": false,
+        "properties": {
+          "allowDowngrade": {
+            "const": false
+          },
+          "cipherSuite": {
+            "$ref": "#/components/schemas/OpenMlsCipherSuite"
+          },
+          "epoch": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "groupId": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "memberCount": {
+            "minimum": 1,
+            "type": "integer"
+          },
+          "roomId": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "securityMode": {
+            "$ref": "#/components/schemas/OpenMlsSecurityMode"
+          },
+          "tenantId": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "treeHashSha256": {
+            "pattern": "^[a-f0-9]{64}$",
+            "type": "string"
+          }
+        },
+        "required": [
+          "roomId",
+          "tenantId",
+          "groupId",
+          "epoch",
+          "cipherSuite",
+          "securityMode",
+          "treeHashSha256",
+          "allowDowngrade",
+          "memberCount"
+        ],
+        "type": "object"
+      },
+      "OpenMlsSecurityMode": {
+        "enum": ["e2ee_required", "e2ee_mls_ratchet"],
+        "type": "string"
+      },
+      "OpenMlsValidationResult": {
+        "additionalProperties": false,
+        "properties": {
+          "downgradeAttempted": {
+            "type": "boolean"
+          },
+          "epoch": {
+            "minimum": 0,
+            "type": "integer"
+          },
+          "reason": {
+            "type": "string"
+          },
+          "roomId": {
+            "type": "string"
+          },
+          "valid": {
+            "type": "boolean"
+          }
+        },
+        "required": ["valid", "roomId", "epoch", "downgradeAttempted"],
+        "type": "object"
+      },
+      "Own19CloudEvent": {
+        "additionalProperties": false,
+        "properties": {
+          "auditchecksum": {
+            "type": "string"
+          },
+          "correlationid": {
+            "type": "string"
+          },
+          "data": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "datacontenttype": {
+            "const": "application/json"
+          },
+          "id": {
+            "type": "string"
+          },
+          "source": {
+            "type": "string"
+          },
+          "specversion": {
+            "const": "1.0"
+          },
+          "subject": {
+            "type": "string"
+          },
+          "tenantid": {
+            "type": "string"
+          },
+          "time": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "type": {
+            "const": "com.meridian.r22.shared_authzed_spicedb_rebac_service.v1"
+          }
+        },
+        "required": [
+          "specversion",
+          "id",
+          "source",
+          "type",
+          "subject",
+          "time",
+          "datacontenttype",
+          "tenantid",
+          "correlationid",
+          "auditchecksum",
+          "data"
+        ],
+        "type": "object"
+      },
+      "Own19ConsistencyMode": {
+        "enum": ["minimize_latency", "at_least_as_fresh", "at_exact_snapshot", "fully_consistent"],
+        "type": "string"
+      },
+      "Own19ExecuteRequest": {
+        "additionalProperties": false,
+        "properties": {
+          "correlation_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          },
+          "payload": {
+            "oneOf": [
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "consistency": {
+                    "enum": [
+                      "minimize_latency",
+                      "at_least_as_fresh",
+                      "at_exact_snapshot",
+                      "fully_consistent"
+                    ],
+                    "type": "string"
+                  },
+                  "openMls": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "allowDowngrade": {
+                        "const": false,
+                        "type": "boolean"
+                      },
+                      "cipherSuite": {
+                        "enum": [
+                          "MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519",
+                          "MLS_256_DHKEMX448_AES256GCM_SHA512_Ed448",
+                          "MLS_256_DHKEMP384_AES256GCM_SHA384_P384"
+                        ],
+                        "type": "string"
+                      },
+                      "epoch": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "groupId": {
+                        "maxLength": 128,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "memberCount": {
+                        "maximum": 9007199254740991,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "roomId": {
+                        "maxLength": 128,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "securityMode": {
+                        "enum": ["e2ee_required", "e2ee_mls_ratchet"],
+                        "type": "string"
+                      },
+                      "tenantId": {
+                        "maxLength": 128,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "treeHashSha256": {
+                        "pattern": "^[a-f0-9]{64}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "roomId",
+                      "tenantId",
+                      "groupId",
+                      "epoch",
+                      "cipherSuite",
+                      "securityMode",
+                      "treeHashSha256",
+                      "allowDowngrade",
+                      "memberCount"
+                    ],
+                    "type": "object"
+                  },
+                  "operation": {
+                    "const": "check_permission",
+                    "type": "string"
+                  },
+                  "permission": {
+                    "pattern": "^[a-z][a-z0-9_]{0,62}$",
+                    "type": "string"
+                  },
+                  "resource": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "objectId": {
+                        "maxLength": 256,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "objectType": {
+                        "pattern": "^[a-z][a-z0-9_]{0,62}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": ["objectType", "objectId"],
+                    "type": "object"
+                  },
+                  "subject": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "object": {
+                        "additionalProperties": false,
+                        "properties": {
+                          "objectId": {
+                            "maxLength": 256,
+                            "minLength": 1,
+                            "type": "string"
+                          },
+                          "objectType": {
+                            "pattern": "^[a-z][a-z0-9_]{0,62}$",
+                            "type": "string"
+                          }
+                        },
+                        "required": ["objectType", "objectId"],
+                        "type": "object"
+                      },
+                      "optionalRelation": {
+                        "pattern": "^[a-z][a-z0-9_]{0,62}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": ["object"],
+                    "type": "object"
+                  },
+                  "zedToken": {
+                    "maxLength": 512,
+                    "minLength": 1,
+                    "type": "string"
+                  }
+                },
+                "required": ["operation", "resource", "permission", "subject"],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "openMls": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "allowDowngrade": {
+                        "const": false,
+                        "type": "boolean"
+                      },
+                      "cipherSuite": {
+                        "enum": [
+                          "MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519",
+                          "MLS_256_DHKEMX448_AES256GCM_SHA512_Ed448",
+                          "MLS_256_DHKEMP384_AES256GCM_SHA384_P384"
+                        ],
+                        "type": "string"
+                      },
+                      "epoch": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "groupId": {
+                        "maxLength": 128,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "memberCount": {
+                        "maximum": 9007199254740991,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "roomId": {
+                        "maxLength": 128,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "securityMode": {
+                        "enum": ["e2ee_required", "e2ee_mls_ratchet"],
+                        "type": "string"
+                      },
+                      "tenantId": {
+                        "maxLength": 128,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "treeHashSha256": {
+                        "pattern": "^[a-f0-9]{64}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "roomId",
+                      "tenantId",
+                      "groupId",
+                      "epoch",
+                      "cipherSuite",
+                      "securityMode",
+                      "treeHashSha256",
+                      "allowDowngrade",
+                      "memberCount"
+                    ],
+                    "type": "object"
+                  },
+                  "operation": {
+                    "const": "write_relationships",
+                    "type": "string"
+                  },
+                  "updates": {
+                    "items": {
+                      "additionalProperties": false,
+                      "properties": {
+                        "operation": {
+                          "enum": ["touch", "delete"],
+                          "type": "string"
+                        },
+                        "relation": {
+                          "pattern": "^[a-z][a-z0-9_]{0,62}$",
+                          "type": "string"
+                        },
+                        "resource": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "objectId": {
+                              "maxLength": 256,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "objectType": {
+                              "pattern": "^[a-z][a-z0-9_]{0,62}$",
+                              "type": "string"
+                            }
+                          },
+                          "required": ["objectType", "objectId"],
+                          "type": "object"
+                        },
+                        "subject": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "object": {
+                              "additionalProperties": false,
+                              "properties": {
+                                "objectId": {
+                                  "maxLength": 256,
+                                  "minLength": 1,
+                                  "type": "string"
+                                },
+                                "objectType": {
+                                  "pattern": "^[a-z][a-z0-9_]{0,62}$",
+                                  "type": "string"
+                                }
+                              },
+                              "required": ["objectType", "objectId"],
+                              "type": "object"
+                            },
+                            "optionalRelation": {
+                              "pattern": "^[a-z][a-z0-9_]{0,62}$",
+                              "type": "string"
+                            }
+                          },
+                          "required": ["object"],
+                          "type": "object"
+                        }
+                      },
+                      "required": ["operation", "resource", "relation", "subject"],
+                      "type": "object"
+                    },
+                    "maxItems": 100,
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                },
+                "required": ["operation", "updates"],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "dag": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "nodes": {
+                        "items": {
+                          "additionalProperties": false,
+                          "properties": {
+                            "attributes": {
+                              "additionalProperties": {},
+                              "propertyNames": {
+                                "type": "string"
+                              },
+                              "type": "object"
+                            },
+                            "dependsOn": {
+                              "items": {
+                                "maxLength": 128,
+                                "minLength": 1,
+                                "type": "string"
+                              },
+                              "maxItems": 256,
+                              "type": "array"
+                            },
+                            "id": {
+                              "maxLength": 128,
+                              "minLength": 1,
+                              "type": "string"
+                            },
+                            "kind": {
+                              "enum": ["definition", "relation", "permission", "caveat", "check"],
+                              "type": "string"
+                            },
+                            "label": {
+                              "maxLength": 256,
+                              "minLength": 1,
+                              "type": "string"
+                            }
+                          },
+                          "required": ["id", "kind", "label", "dependsOn"],
+                          "type": "object"
+                        },
+                        "maxItems": 256,
+                        "minItems": 1,
+                        "type": "array"
+                      }
+                    },
+                    "required": ["nodes"],
+                    "type": "object"
+                  },
+                  "operation": {
+                    "const": "compile_policy_dag",
+                    "type": "string"
+                  }
+                },
+                "required": ["operation", "dag"],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "operation": {
+                    "const": "validate_e2ee_room",
+                    "type": "string"
+                  },
+                  "room": {
+                    "additionalProperties": false,
+                    "properties": {
+                      "allowDowngrade": {
+                        "const": false,
+                        "type": "boolean"
+                      },
+                      "cipherSuite": {
+                        "enum": [
+                          "MLS_128_DHKEMX25519_AES128GCM_SHA256_Ed25519",
+                          "MLS_256_DHKEMX448_AES256GCM_SHA512_Ed448",
+                          "MLS_256_DHKEMP384_AES256GCM_SHA384_P384"
+                        ],
+                        "type": "string"
+                      },
+                      "epoch": {
+                        "maximum": 9007199254740991,
+                        "minimum": 0,
+                        "type": "integer"
+                      },
+                      "groupId": {
+                        "maxLength": 128,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "memberCount": {
+                        "maximum": 9007199254740991,
+                        "minimum": 1,
+                        "type": "integer"
+                      },
+                      "roomId": {
+                        "maxLength": 128,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "securityMode": {
+                        "enum": ["e2ee_required", "e2ee_mls_ratchet"],
+                        "type": "string"
+                      },
+                      "tenantId": {
+                        "maxLength": 128,
+                        "minLength": 1,
+                        "type": "string"
+                      },
+                      "treeHashSha256": {
+                        "pattern": "^[a-f0-9]{64}$",
+                        "type": "string"
+                      }
+                    },
+                    "required": [
+                      "roomId",
+                      "tenantId",
+                      "groupId",
+                      "epoch",
+                      "cipherSuite",
+                      "securityMode",
+                      "treeHashSha256",
+                      "allowDowngrade",
+                      "memberCount"
+                    ],
+                    "type": "object"
+                  }
+                },
+                "required": ["operation", "room"],
+                "type": "object"
+              },
+              {
+                "additionalProperties": false,
+                "properties": {
+                  "operation": {
+                    "const": "health_probe",
+                    "type": "string"
+                  }
+                },
+                "required": ["operation"],
+                "type": "object"
+              }
+            ]
+          },
+          "schemaVersion": {
+            "const": "v1",
+            "type": "string"
+          },
+          "tenant_id": {
+            "maxLength": 128,
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": ["schemaVersion", "tenant_id", "payload"],
+        "type": "object"
+      },
+      "Own19ExecuteResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "contract": {
+            "const": "OWN-19"
+          },
+          "correlationId": {
+            "type": "string"
+          },
+          "degradedFallbackUsed": {
+            "type": "boolean"
+          },
+          "event": {
+            "$ref": "#/components/schemas/Own19CloudEvent"
+          },
+          "ok": {
+            "const": true
+          },
+          "result": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "state": {
+            "$ref": "#/components/schemas/FmgmakeCoreF01StateRecord"
+          },
+          "status": {
+            "$ref": "#/components/schemas/FmgmakeCoreF01Status"
+          }
+        },
+        "required": [
+          "ok",
+          "contract",
+          "status",
+          "state",
+          "event",
+          "result",
+          "degradedFallbackUsed",
+          "correlationId"
+        ],
+        "type": "object"
+      },
+      "Own19HealthResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "cacheTtlMs": {
+            "const": 60000,
+            "type": "integer"
+          },
+          "checkedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "circuitBreakerState": {
+            "enum": ["closed", "open", "half_open"],
+            "type": "string"
+          },
+          "contract": {
+            "const": "OWN-19"
+          },
+          "milestone": {
+            "const": "Q1-27"
+          },
+          "otelRingBufferCapacity": {
+            "const": 1000,
+            "type": "integer"
+          },
+          "owner": {
+            "const": "R22"
+          },
+          "status": {
+            "enum": ["healthy", "degraded", "unavailable"],
+            "type": "string"
+          }
+        },
+        "required": [
+          "status",
+          "contract",
+          "owner",
+          "milestone",
+          "circuitBreakerState",
+          "cacheTtlMs",
+          "otelRingBufferCapacity",
+          "checkedAt"
+        ],
+        "type": "object"
+      },
+      "Own19ObjectRef": {
+        "additionalProperties": false,
+        "properties": {
+          "objectId": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "objectType": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": ["objectType", "objectId"],
+        "type": "object"
+      },
+      "Own19PermissionCheckPayload": {
+        "additionalProperties": false,
+        "properties": {
+          "consistency": {
+            "$ref": "#/components/schemas/Own19ConsistencyMode"
+          },
+          "permission": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "resource": {
+            "$ref": "#/components/schemas/Own19ObjectRef"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/Own19SubjectRef"
+          },
+          "zedToken": {
+            "type": "string"
+          }
+        },
+        "required": ["resource", "permission", "subject"],
+        "type": "object"
+      },
+      "Own19PolicyDagEdge": {
+        "additionalProperties": false,
+        "properties": {
+          "from": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "label": {
+            "type": "string"
+          },
+          "to": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": ["from", "to"],
+        "type": "object"
+      },
+      "Own19PolicyDagNode": {
+        "additionalProperties": false,
+        "properties": {
+          "expression": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "id": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "kind": {
+            "enum": [
+              "subject_set",
+              "permission_check",
+              "relation_union",
+              "relation_intersection",
+              "relation_exclusion",
+              "caveat_guard"
+            ],
+            "type": "string"
+          },
+          "metadata": {
+            "additionalProperties": {
+              "oneOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "boolean"
+                }
+              ]
+            },
+            "type": "object"
+          },
+          "permission": {
+            "type": "string"
+          },
+          "resourceType": {
+            "type": "string"
+          }
+        },
+        "required": ["id", "kind", "expression"],
+        "type": "object"
+      },
+      "Own19PolicyDagPayload": {
+        "additionalProperties": false,
+        "properties": {
+          "dagId": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/Own19PolicyDagEdge"
+            },
+            "maxItems": 1024,
+            "type": "array"
+          },
+          "nodes": {
+            "items": {
+              "$ref": "#/components/schemas/Own19PolicyDagNode"
+            },
+            "maxItems": 256,
+            "minItems": 1,
+            "type": "array"
+          },
+          "schemaVersion": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": ["dagId", "schemaVersion", "nodes", "edges"],
+        "type": "object"
+      },
+      "Own19RelationshipMutation": {
+        "additionalProperties": false,
+        "properties": {
+          "operation": {
+            "enum": ["touch", "delete"],
+            "type": "string"
+          },
+          "relationship": {
+            "$ref": "#/components/schemas/Own19RelationshipTuple"
+          }
+        },
+        "required": ["operation", "relationship"],
+        "type": "object"
+      },
+      "Own19RelationshipTuple": {
+        "additionalProperties": false,
+        "properties": {
+          "relation": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "resource": {
+            "$ref": "#/components/schemas/Own19ObjectRef"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/Own19SubjectRef"
+          }
+        },
+        "required": ["resource", "relation", "subject"],
+        "type": "object"
+      },
+      "Own19SseStreamEvent": {
+        "description": "Server-Sent Events stream emitting lifecycle frames (validated, compiled, executing, completed, error) where each data line is JSON-encoded Own19CloudEvent or Ses2ErrorEnvelope.",
+        "type": "string"
+      },
+      "Own19StateQueryResponse": {
+        "additionalProperties": false,
+        "properties": {
+          "correlationId": {
+            "type": "string"
+          },
+          "event": {
+            "$ref": "#/components/schemas/Own19CloudEvent"
+          },
+          "state": {
+            "$ref": "#/components/schemas/FmgmakeCoreF01StateRecord"
+          }
+        },
+        "required": ["state", "correlationId"],
+        "type": "object"
+      },
+      "Own19SubjectRef": {
+        "additionalProperties": false,
+        "properties": {
+          "objectId": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "objectType": {
+            "minLength": 1,
+            "type": "string"
+          },
+          "relation": {
+            "type": "string"
+          }
+        },
+        "required": ["objectType", "objectId"],
+        "type": "object"
+      },
+      "Own19WriteRelationshipsPayload": {
+        "additionalProperties": false,
+        "properties": {
+          "updates": {
+            "items": {
+              "$ref": "#/components/schemas/Own19RelationshipMutation"
+            },
+            "minItems": 1,
+            "type": "array"
+          }
+        },
+        "required": ["updates"],
+        "type": "object"
+      },
+      "Own19ZedToken": {
+        "additionalProperties": false,
+        "properties": {
+          "issuedAt": {
+            "format": "date-time",
+            "type": "string"
+          },
+          "token": {
+            "minLength": 1,
+            "type": "string"
+          }
+        },
+        "required": ["token"],
+        "type": "object"
+      },
+      "Ses2ErrorEnvelope": {
+        "additionalProperties": false,
+        "properties": {
+          "code": {
+            "description": "Machine-readable error code, e.g. OWN19_PROVIDER_UNAVAILABLE.",
+            "type": "string"
+          },
+          "correlation_id": {
+            "type": "string"
+          },
+          "degraded_fallback_used": {
+            "type": "boolean"
+          },
+          "details": {
+            "additionalProperties": true,
+            "type": "object"
+          },
+          "httpStatus": {
+            "maximum": 599,
+            "minimum": 400,
+            "type": "integer"
+          },
+          "message": {
+            "type": "string"
+          },
+          "retryable": {
+            "type": "boolean"
+          },
+          "timestamp": {
+            "format": "date-time",
+            "type": "string"
+          }
+        },
+        "required": ["code", "retryable", "degraded_fallback_used", "correlation_id"],
+        "type": "object"
+      }
+    },
+    "securitySchemes": {
+      "bearerAuth": {
+        "bearerFormat": "JWT",
+        "scheme": "bearer",
+        "type": "http"
+      }
+    }
+  },
+  "info": {
+    "description": "HTTP JSON and Server-Sent Events (SSE) API specification for /api/v2/fmgmake/shared-authzed-spicedb-rebac-service. Covers ReBAC permission checks, relationship mutations, Policy DAG compilation, OpenMLS E2EE room validation, fmgmake_core_f01_state_f01 state records, CloudEvents 1.0 envelopes, and [SES-2] error handling.",
+    "summary": "Frozen OWN-19 (Q1-27, Owner R22) contract for contracts.auth.rebac.grpc.v1 and contracts.e2ee.openmls.v1",
+    "title": "OWN-19 Shared Authzed/SpiceDB ReBAC & OpenMLS Service API",
+    "version": "1.0.0"
+  },
+  "openapi": "3.1.0",
+  "paths": {
+    "/api/v2/fmgmake/shared-authzed-spicedb-rebac-service": {
+      "get": {
+        "description": "Use mode=health to inspect circuit breaker and cache telemetry, or mode=state with id or idempotency_key to fetch a tenant-scoped fmgmake_core_f01_state_f01 state record.",
+        "operationId": "queryOwn19StateOrHealth",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/TenantIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/AuthorizationHeader"
+          },
+          {
+            "in": "query",
+            "name": "mode",
+            "required": false,
+            "schema": {
+              "default": "health",
+              "enum": ["state", "health"],
+              "type": "string"
+            }
+          },
+          {
+            "description": "State record ID (fmgmake_core_f01_state_f01.id) when mode=state.",
+            "in": "query",
+            "name": "id",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "description": "Idempotency key (fmgmake_core_f01_state_f01.idempotency_key) when mode=state.",
+            "in": "query",
+            "name": "idempotency_key",
+            "required": false,
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/Own19StateQueryResponse"
+                    },
+                    {
+                      "$ref": "#/components/schemas/Own19HealthResponse"
+                    }
+                  ]
+                }
+              }
+            },
+            "description": "State record or health check payload."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ses2ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Cross-tenant state access forbidden."
+          },
+          "404": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ses2ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Requested state record not found."
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ses2ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Provider unavailable ([SES-2])."
+          }
+        },
+        "summary": "Retrieve fmgmake_core_f01_state_f01 state record or service health status"
+      },
+      "post": {
+        "description": "Processes permission checks, relationship mutations, Policy DAG compilation, and OpenMLS room validation. Supply Accept: application/json for a single JSON envelope or Accept: text/event-stream for Server-Sent Events lifecycle updates.",
+        "operationId": "executeOwn19RebacOperation",
+        "parameters": [
+          {
+            "$ref": "#/components/parameters/IdempotencyKeyHeader"
+          },
+          {
+            "$ref": "#/components/parameters/TenantIdHeader"
+          },
+          {
+            "$ref": "#/components/parameters/AuthorizationHeader"
+          }
+        ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/Own19ExecuteRequest"
+              }
+            }
+          },
+          "required": true
+        },
+        "responses": {
+          "200": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Own19ExecuteResponse"
+                }
+              },
+              "text/event-stream": {
+                "schema": {
+                  "$ref": "#/components/schemas/Own19SseStreamEvent"
+                }
+              }
+            },
+            "description": "Operation executed successfully (or completed via degraded fallback)."
+          },
+          "400": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ses2ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Invalid request payload, cyclic/oversized Policy DAG, or OpenMLS downgrade attempt."
+          },
+          "401": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ses2ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Missing or invalid Authorization credentials."
+          },
+          "403": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ses2ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Cross-tenant IDOR violation or forbidden resource access."
+          },
+          "409": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ses2ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Idempotency key collision with conflicting payload."
+          },
+          "422": {
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ses2ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Unprocessable Entity (e.g., OpenMLS E2EE downgrade attempt or bounded DAG violation)"
+          },
+          "503": {
+            "content": {
+              "application/json": {
+                "examples": {
+                  "providerUnavailable": {
+                    "summary": "OWN19_PROVIDER_UNAVAILABLE",
+                    "value": {
+                      "code": "OWN19_PROVIDER_UNAVAILABLE",
+                      "correlation_id": "corr-r22-f01-503-0001",
+                      "degraded_fallback_used": false,
+                      "details": {
+                        "circuitBreakerState": "open",
+                        "retryAfterMs": 15000
+                      },
+                      "message": "Authzed/SpiceDB backend unavailable; circuit breaker open.",
+                      "retryable": true
+                    }
+                  }
+                },
+                "schema": {
+                  "$ref": "#/components/schemas/Ses2ErrorEnvelope"
+                }
+              }
+            },
+            "description": "Authzed/SpiceDB provider unavailable ([SES-2] circuit breaker open or timeout)."
+          }
+        },
+        "summary": "Execute an OWN-19 ReBAC, Policy DAG, or OpenMLS operation (JSON or SSE stream)"
+      }
+    }
+  },
+  "security": [
+    {
+      "bearerAuth": []
+    }
+  ],
+  "servers": [
+    {
+      "description": "Meridian R22 Shared ReBAC Service",
+      "url": "https://api.meridian.local"
+    }
+  ]
+}

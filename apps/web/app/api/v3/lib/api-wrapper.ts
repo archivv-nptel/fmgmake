@@ -91,6 +91,8 @@ export type TV3HandlerParams<TParsedInput = Record<string, never>, TProps = unkn
 
 export type TWithV3ApiWrapperParams<S extends TV3Schemas | undefined, TProps = unknown> = {
   auth?: TV3AuthMode;
+  /** Only organization-scoped API-key routes may opt in. They still check organization permission. */
+  allowOrganizationOnlyApiKey?: boolean;
   schemas?: S;
   rateLimit?: boolean;
   customRateLimitConfig?: TRateLimitConfig;
@@ -319,11 +321,21 @@ async function getRouteParams<TProps>(props: TProps): Promise<Record<string, unk
     : {};
 }
 
-async function authenticateV3Request(req: NextRequest, authMode: TV3AuthMode): Promise<TV3Authentication> {
+async function authenticateV3Request(
+  req: NextRequest,
+  authMode: TV3AuthMode,
+  allowOrganizationOnlyApiKey: boolean
+): Promise<TV3Authentication> {
   if (authMode === "none") {
     return null;
   }
 
+  if (
+    allowOrganizationOnlyApiKey &&
+    (authMode === "apiKey" || (authMode === "both" && getApiKeyFromHeaders(req.headers)))
+  ) {
+    return await authenticateRequest(req, { allowOrganizationOnlyApiKey: true });
+  }
   if (authMode === "both" && getApiKeyFromHeaders(req.headers)) {
     return await authenticateRequest(req);
   }
@@ -696,13 +708,14 @@ function refuseNonJsonSessionBody(
 
 async function authenticateV3RequestOrRespond(
   req: NextRequest,
+  allowOrganizationOnlyApiKey: boolean,
   authMode: TV3AuthMode,
   requestId: string,
   instance: string
 ): Promise<
   { authentication: TV3Authentication; response: null } | { authentication: null; response: Response }
 > {
-  const authentication = await authenticateV3Request(req, authMode);
+  const authentication = await authenticateV3Request(req, authMode, allowOrganizationOnlyApiKey);
 
   if (!authentication && authMode !== "none") {
     const unauthorized = problemUnauthorized(requestId, getUnauthenticatedDetail(authMode), instance);
@@ -949,7 +962,13 @@ export const withV3ApiWrapper = <S extends TV3Schemas | undefined, TProps = unkn
     let releaseSlot: TReleaseSlot | undefined;
 
     try {
-      const authResult = await authenticateV3RequestOrRespond(req, auth, requestId, instance);
+      const authResult = await authenticateV3RequestOrRespond(
+        req,
+        params.allowOrganizationOnlyApiKey === true,
+        auth,
+        requestId,
+        instance
+      );
       if (authResult.response) {
         log.warn(
           { statusCode: authResult.response.status, detail: getUnauthenticatedDetail(auth) },

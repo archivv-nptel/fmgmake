@@ -70,6 +70,11 @@ const UNIQUE_INDEX_COLUMNS: Readonly<Record<string, readonly string[]>> = {
   OrganizationBilling_pkey: ["organization_id"],
   OrganizationBilling_stripe_customer_id_key: ["stripe_customer_id"],
   PasswordResetToken_token_hash_key: ["token_hash"],
+  RebacGraph_pkey: ["tenantId"],
+  RebacReplay_pkey: ["tenantId", "key"],
+  RebacRoom_pkey: ["tenant_id", "room_id"],
+  uq_fmgmake_core_f01_tenant_idempotency: ["tenant_id", "idempotency_key"],
+  uq_rebac_tuple_identity: ["tenantId", "objectType", "objectId", "relation", "subjectType", "subjectId"],
   ResponseQuotaLink_pkey: ["responseId", "quotaId"],
   // Partial (`WHERE "revokedAt" IS NULL`): the `active` suffix names the predicate, not a column.
   RetentionExemption_surveyId_entity_active_key: ["surveyId", "entity"],

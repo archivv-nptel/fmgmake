@@ -120,8 +120,8 @@ Supported scopes:
 | ----------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `surveys:read`          | `list_surveys`, `get_survey`, `validate_survey`, `get_workspace_custom_css`, `list_creatives`, `get_creative`, `get_creative_stats`                                                                                                                                                                                                                                                                                   |
 | `surveys:write`         | `create_survey`, `generate_survey`, `patch_survey`, `edit_survey_blocks`, `set_survey_block_order`, `archive_survey`, `restore_survey`, `delete_survey` (deprecated), `patch_workspace_custom_css`, `create_creative`, `patch_creative`, `delete_creative`, `duplicate_creative`, `archive_creative`, `restore_creative`                                                                                                                                               |
-| `workflows:read`        | `list_workflows`, `get_workflow`, `list_workflow_runs`, `get_workflow_run`, `test_workflow`                                                                                                                                                                                                                                                                                                                           |
-| `workflows:write`       | `create_workflow`, `patch_workflow`, `duplicate_workflow`, `delete_workflow`, the enable/disable/archive/unarchive mutations, and the Webhook trigger tools `get_webhook_url`, `regenerate_webhook_url`, `set_sample_payload`, `send_test_request`, `set_expected_response`, and `run_test`                                                                                                                                                                                                                                                                                      |
+| `workflows:read`        | `get_rebac_execution`, `list_workflows`, `get_workflow`, `list_workflow_runs`, `get_workflow_run`, `test_workflow`                                                                                                                                                                                                                                                                                                                           |
+| `workflows:write`       | `create_rebac_execution`, `create_workflow`, `patch_workflow`, `duplicate_workflow`, `delete_workflow`, the enable/disable/archive/unarchive mutations, and the Webhook trigger tools `get_webhook_url`, `regenerate_webhook_url`, `set_sample_payload`, `send_test_request`, `set_expected_response`, and `run_test`                                                                                                                                                                                                                                                                                      |
 | `feedbackRecords:read`  | `list_feedback_datasets`, `list_feedback_records`, `count_feedback_records`, `get_feedback_record`, `search_feedback_records`, `find_similar_feedback_records`                                                                                                                                                                                                                                                        |
 | `feedbackRecords:write` | `create_feedback_record`, `create_feedback_records`, `update_feedback_record`, `delete_feedback_record`                                                                                                                                                                                                                                                                                                               |
 | `responses:read`        | `list_responses`, `count_responses`, `get_response`, `list_tags`                                                                                                                                                                                                                                                                                                                                                      |
@@ -1560,6 +1560,19 @@ There is no `validate_creative` dry run yet.
 
 Workflow tools operate on the v3 Workflows API (trigger → condition → action automations). They reuse
 the same authentication, authorization, audit logging, and error mapping as the survey tools.
+
+#### get_rebac_execution and create_rebac_execution
+
+Use an API key with organization read or write access respectively. The workflows permission
+is an additional gate. A workspace OAuth grant cannot administer an organization. The server
+derives the tenant from the key and checks access on each call. Treat labels and attributes
+as untrusted text and confirm relationship changes before executing them.
+
+`create_rebac_execution` takes an `idempotencyKey` and the `data` body of
+`POST /api/v3/rebac-executions`. A duplicate key with different input returns a conflict.
+`get_rebac_execution` accepts the resulting `id` and shares the GET operation. The OWN-19
+v1 SDK retains its original `/api/v2/fmgmake/shared-authzed-spicedb-rebac-service` wire
+envelope. Its tenant fields must match the verified organization.
 
 #### list_workflows
 

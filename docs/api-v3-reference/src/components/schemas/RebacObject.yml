@@ -1,0 +1,12 @@
+type: object
+properties:
+  objectType:
+    $ref: ./RebacName.yml
+  objectId:
+    type: string
+    minLength: 1
+    maxLength: 256
+required:
+  - objectType
+  - objectId
+additionalProperties: false

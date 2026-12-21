@@ -1,0 +1,98 @@
+type: object
+properties:
+  schemaVersion:
+    type: string
+    const: v1
+  payload:
+    oneOf:
+      - type: object
+        properties:
+          operation:
+            type: string
+            const: check_permission
+          resource:
+            $ref: ./RebacObject.yml
+          permission:
+            $ref: ./RebacName.yml
+          subject:
+            $ref: ./RebacSubject.yml
+          consistency:
+            type: string
+            enum:
+              - minimize_latency
+              - at_least_as_fresh
+              - at_exact_snapshot
+              - fully_consistent
+          zedToken:
+            type: string
+            minLength: 1
+            maxLength: 512
+          openMls:
+            $ref: ./RebacRoom.yml
+        required:
+          - operation
+          - resource
+          - permission
+          - subject
+        additionalProperties: false
+      - type: object
+        properties:
+          operation:
+            type: string
+            const: write_relationships
+          updates:
+            minItems: 1
+            maxItems: 100
+            type: array
+            items:
+              $ref: ./RebacUpdate.yml
+          openMls:
+            $ref: ./RebacRoom.yml
+        required:
+          - operation
+          - updates
+        additionalProperties: false
+      - type: object
+        properties:
+          operation:
+            type: string
+            const: compile_policy_dag
+          dag:
+            type: object
+            properties:
+              nodes:
+                minItems: 1
+                maxItems: 256
+                type: array
+                items:
+                  $ref: ./RebacNode.yml
+            required:
+              - nodes
+            additionalProperties: false
+        required:
+          - operation
+          - dag
+        additionalProperties: false
+      - type: object
+        properties:
+          operation:
+            type: string
+            const: validate_e2ee_room
+          room:
+            $ref: ./RebacRoom.yml
+        required:
+          - operation
+          - room
+        additionalProperties: false
+      - type: object
+        properties:
+          operation:
+            type: string
+            const: health_probe
+        required:
+          - operation
+        additionalProperties: false
+required:
+  - schemaVersion
+  - payload
+additionalProperties: false

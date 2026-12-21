@@ -45,7 +45,9 @@ describe("generated module coverage", () => {
 
   test("nothing outside the adopted scope is generated", () => {
     const operationSchemas = new Set(
-      operationIds.flatMap((id) => ["Body", "Query", "Path"].map((part) => `z${pascal(id)}${part}`))
+      operationIds.flatMap((id) =>
+        ["Body", "Query", "Path", "Headers"].map((part) => `z${pascal(id)}${part}`)
+      )
     );
     const parameters =
       isJsonObject(scoped.components) && isJsonObject(scoped.components.parameters)
@@ -90,9 +92,11 @@ describe("generated components match the contract", () => {
 });
 
 describe.each(operationIds)("operation %s", (operationId) => {
-  test.each(["query", "path"] as const)("its %s parameters match the contract", (location) => {
+  test.each(["query", "path", "header"] as const)("its %s parameters match the contract", (location) => {
     const spec = parametersAsObjectSchema(bundle, operationId, location);
-    const schema = exports.get(`z${pascal(operationId)}${location === "query" ? "Query" : "Path"}`);
+    const schema = exports.get(
+      `z${pascal(operationId)}${location === "header" ? "Headers" : pascal(location)}`
+    );
     if (!spec) {
       expect(schema).toBeUndefined();
       return;

@@ -402,6 +402,8 @@ security:
   - bearerAuth: []
   - sessionAuth: []
 paths:
+  /api/v3/rebac-executions:
+    $ref: paths/api_v3_rebac-executions.yml
   /api/v3/surveys:
     $ref: paths/api_v3_surveys.yml
   /api/v3/surveys/generate:

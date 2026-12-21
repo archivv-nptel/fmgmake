@@ -1,0 +1,32 @@
+// R22-F01 (PR #9) Production Prisma Model
+
+model FmgMakeRebacTuple {
+  organization Organization @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  id           String       @id @default(cuid())
+  tenantId     String
+  objectType   String
+  objectId     String
+  relation     String
+  subjectType  String
+  subjectId    String
+  zedToken     String
+  createdAt    DateTime     @default(now())
+  updatedAt    DateTime     @updatedAt
+
+  @@unique([tenantId, objectType, objectId, relation, subjectType, subjectId], map: "uq_rebac_tuple_identity")
+  @@index([tenantId, objectType, objectId])
+  @@index([tenantId, subjectType, subjectId])
+}
+
+/// A tuple mutation and its replay receipt commit together.
+model RebacReplay {
+  tenantId     String
+  organization Organization @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  key          String
+  digest       String
+  result       Json
+  createdAt    DateTime     @default(now())
+
+  @@id([tenantId, key])
+  @@index([createdAt])
+}

@@ -590,6 +590,8 @@ describe("POST /api/mcp", () => {
       "delete_feedback_record",
       "search_feedback_records",
       "find_similar_feedback_records",
+      "get_rebac_execution",
+      "create_rebac_execution",
       "list_responses",
       "count_responses",
       "get_response",

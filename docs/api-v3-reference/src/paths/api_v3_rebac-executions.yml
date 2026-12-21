@@ -1,0 +1,140 @@
+get:
+  operationId: getRebacExecutionV3
+  summary: Get an organization ReBAC checkpoint
+  description: Requires organization read access. The authenticated API key fixes the tenant. The shared graph
+    is isolated from the application permission graph.
+  tags:
+    - V3 ReBAC
+  parameters:
+    - name: id
+      in: query
+      required: true
+      schema:
+        type: string
+        minLength: 1
+        maxLength: 128
+  responses:
+    "200":
+      description: Execution checkpoint scoped to this organization.
+      headers:
+        X-Request-Id:
+          schema:
+            type: string
+        Cache-Control:
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - data
+            properties:
+              data:
+                $ref: ../components/schemas/RebacExecution.yml
+    "400":
+      $ref: ../components/responses/V3BadRequest.yml
+    "401":
+      $ref: ../components/responses/V3Unauthorized.yml
+    "403":
+      $ref: ../components/responses/V3Forbidden.yml
+    "409":
+      $ref: ../components/responses/V3Conflict.yml
+    "429":
+      $ref: ../components/responses/V3TooManyRequests.yml
+    "500":
+      $ref: ../components/responses/V3InternalServerError.yml
+    "404":
+      description: Execution not found
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../components/schemas/Problem.yml
+  security:
+    - apiKeyAuth: []
+    - bearerAuth: []
+post:
+  operationId: createRebacExecutionV3
+  summary: Execute a versioned ReBAC operation
+  description:
+    Requires organization write access. The authenticated API key fixes the tenant. The shared graph
+    is isolated from the application permission graph.
+  tags:
+    - V3 ReBAC
+  parameters:
+    - name: Idempotency-Key
+      in: header
+      required: true
+      schema:
+        type: string
+        pattern: ^[a-zA-Z0-9_.:-]{1,256}$
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: ../components/schemas/RebacExecutionRequest.yml
+  responses:
+    "200":
+      description: Execution checkpoint scoped to this organization.
+      headers:
+        X-Request-Id:
+          schema:
+            type: string
+        Cache-Control:
+          schema:
+            type: string
+      content:
+        application/json:
+          schema:
+            type: object
+            additionalProperties: false
+            required:
+              - data
+            properties:
+              data:
+                $ref: ../components/schemas/RebacExecution.yml
+        text/event-stream:
+          schema:
+            type: string
+            description: Progress frames and a final result or a terminal provider error.
+    "400":
+      $ref: ../components/responses/V3BadRequest.yml
+    "401":
+      $ref: ../components/responses/V3Unauthorized.yml
+    "403":
+      $ref: ../components/responses/V3Forbidden.yml
+    "409":
+      $ref: ../components/responses/V3Conflict.yml
+    "429":
+      $ref: ../components/responses/V3TooManyRequests.yml
+    "500":
+      $ref: ../components/responses/V3InternalServerError.yml
+    "413":
+      description: Request too large
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../components/schemas/Problem.yml
+    "415":
+      description: Expected JSON
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../components/schemas/Problem.yml
+    "422":
+      description: Invalid policy or encryption metadata
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../components/schemas/Problem.yml
+    "503":
+      description: Authorization service unavailable
+      content:
+        application/problem+json:
+          schema:
+            $ref: ../components/schemas/Problem.yml
+  security:
+    - apiKeyAuth: []
+    - bearerAuth: []
